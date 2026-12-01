@@ -17,7 +17,7 @@ Flutter 3.41.4 is the pinned Vercel SDK. The build script runs `flutter pub get`
 
 Local `.env.local` and `.dart_defines.json` are ignored. Never commit these files. In Vercel Project Settings → Environment Variables, configure:
 
-- `GEOAPIFY_API_KEY`: public client key with Geocoding, Reverse Geocoding, Routing and Maps enabled. Allow the production origin `https://jeepfare.vercel.app` and intended preview origins in the key's website restrictions. Android restrictions must continue to allow the Android app; use a separate web key if needed.
+- `GEOAPIFY_API_KEY`: public client key with Geocoding, Reverse Geocoding, Routing and Maps enabled. Allow the production origin `https://jeepfare.vercel.app` and intended preview origins in the key's website restrictions. Android restrictions must continue to allow the Android app; use a separate web key if needed. If omitted, deployment still succeeds but Geoapify features show an in-app configuration message until the variable is added.
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the project's public client configuration, if authenticated/history features are used. Never supply a service-role or secret key.
 
 Client keys are visible in browser bundles by design. Supabase authorization must continue to use RLS. If using OAuth or email callback authentication, add the actual web callback URL to Supabase Authentication's redirect allowlist without removing Android redirects.

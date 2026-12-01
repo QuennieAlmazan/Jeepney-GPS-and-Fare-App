@@ -12,7 +12,7 @@ test('iPhone and iPad receive PWA instructions without Android APK',()=>{
  for (const args of [['iPhone'],['iPad'],['Macintosh','MacIntel',5]]) {
   const {elements}=page(...args);assert.equal(elements['android-section'].hidden,true);assert.equal(elements['install-section'].hidden,true);
  }
- assert.match(html,/href="\/app\/"/);assert.match(html,/Add to Home Screen/);assert.match(html,/Native iOS release: Coming Soon/);
+ assert.match(html,/href="\/app\/"/);assert.match(html,/Install JeepFare on iPhone \/ iPad/);assert.match(html,/Add to Home Screen/);assert.match(html,/iOS web app available now/);
 });
 test('Android download and public QR URL are preserved',()=>{
  const {elements,context}=page('Android');assert.equal(elements['android-section'].hidden,false);assert.equal(elements['install-section'].hidden,false);

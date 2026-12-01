@@ -7,11 +7,11 @@ function run(cmd, args) { execFileSync(cmd, args, {stdio: 'inherit', shell: win}
 if (!existsSync('.dart_defines.json')) {
   const names = ['GEOAPIFY_API_KEY', 'SUPABASE_URL', 'SUPABASE_ANON_KEY'];
   const defines = Object.fromEntries(names.filter(key => process.env[key]).map(key => [key, process.env[key]]));
-  if (!defines.GEOAPIFY_API_KEY) throw new Error('GEOAPIFY_API_KEY is required. Prepare .dart_defines.json locally or set Vercel environment variables.');
+  if (!defines.GEOAPIFY_API_KEY) console.warn('GEOAPIFY_API_KEY is not set; web build will show the in-app configuration message for Geoapify.');
   writeFileSync('.dart_defines.json', JSON.stringify(defines));
 }
 const defines = JSON.parse(readFileSync('.dart_defines.json', 'utf8').replace(/^\uFEFF/, ''));
-if (!defines.GEOAPIFY_API_KEY) throw new Error('Missing Geoapify configuration.');
+if (!defines.GEOAPIFY_API_KEY) console.warn('GEOAPIFY_API_KEY is not set; Geoapify search, maps and routes require a Vercel environment variable.');
 run(flutter, ['pub', 'get']);
 run(flutter, ['build', 'web', '--release', '--base-href=/app/', '--pwa-strategy=none', '--no-wasm-dry-run', '--no-web-resources-cdn', '--dart-define-from-file=.dart_defines.json']);
 const hash = createHash('sha256').update(readFileSync('build/web/main.dart.js')).digest('hex').slice(0,16);

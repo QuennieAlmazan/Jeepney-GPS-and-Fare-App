@@ -1,15 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
   "buildCommand": "bash scripts/vercel_build.sh",
   "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/app",
-      "destination": "/app/index.html"
-    },
-    {
-      "source": "/app/:path((?!.*\\.).*)",
       "destination": "/app/index.html"
     }
   ],
