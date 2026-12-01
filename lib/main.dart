@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -400,7 +401,9 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         if (!mounted) return;
         setState(() => locationMessage = permission ==
                 LocationPermission.deniedForever
-            ? 'Location permission is blocked. Allow it in JeepFare app settings to use GPS.'
+            ? (kIsWeb
+                ? 'Location is blocked. Allow location for this website in Safari Settings and try again.'
+                : 'Location permission is blocked. Allow it in JeepFare app settings to use GPS.')
             : 'Location permission was denied. Allow location access to use GPS.');
         return;
       }
@@ -422,8 +425,9 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
           // Continue to location retrieval; the first result was stale.
         } else {
           if (!mounted) return;
-          setState(() => locationMessage =
-              'Location services are disabled. Turn on Location in Android settings and try again.');
+          setState(() => locationMessage = kIsWeb
+              ? 'Location is unavailable. Enable Location Services and allow this website to use your location in Safari.'
+              : 'Location services are disabled. Turn on Location in Android settings and try again.');
           return;
         }
       }
