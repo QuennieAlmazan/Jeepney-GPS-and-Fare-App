@@ -1,8 +1,9 @@
 import 'dart:ui' show Size;
 
-import 'package:flutter/material.dart' show Icons, FilledButton, OutlinedButton;
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:jeepfare/main.dart';
 
@@ -10,6 +11,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    PackageInfo.setMockInitialValues(
+      appName: 'JeepFare',
+      packageName: 'app.lagunago.jeepfare',
+      version: '1.0.4',
+      buildNumber: '2005',
+      buildSignature: '',
+    );
     SharedPreferences.setMockInitialValues({
       'jeepfare-full-name': 'History Test',
       'jeepfare-trip-history':
@@ -17,18 +25,24 @@ void main() {
     });
   });
 
-  testWidgets('Profile disables unavailable downloads and sharing', (tester) async {
+  testWidgets(
+      'Profile keeps trip stats and shows actual version without download or rating',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const JeepFareApp(initialPage: 'profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Download page URL not configured'), findsOneWidget);
-    final download = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Download JeepFare'));
-    final share = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Share Download Link'));
-    expect(download.onPressed, isNull);
-    expect(share.onPressed, isNull);
+    expect(find.text('Download JeepFare APK'), findsNothing);
+    expect(find.text('Download JeepFare'), findsNothing);
+    expect(find.text('Share Download Link'), findsNothing);
+    expect(find.text('App rating'), findsNothing);
+    expect(find.text('Total trips'), findsOneWidget);
+    expect(find.text('Fares tracked'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
+    expect(find.textContaining('JeepFare v1.0.4 (build 2005)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('JeepFare app starts', (WidgetTester tester) async {

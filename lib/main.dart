@@ -1,16 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'download_config.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:jeepfare/geoapify_config.dart';
@@ -72,28 +68,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
   String profilePhotoUrl = '';
   String profilePhotoBase64 = '';
   bool profileNotificationsConfigured = false;
-  bool _apkOpening = false;
   List<Map<String, dynamic>> savedPlaces = [];
-  static const String _downloadPageUrl = String.fromEnvironment(
-    'JEEFFARE_DOWNLOAD_PAGE_URL',
-    defaultValue: '',
-  );
-  static const String _androidApkUrl = String.fromEnvironment(
-    'JEEFFARE_ANDROID_APK_URL',
-    defaultValue: '',
-  );
-  static const String _iosUrl = String.fromEnvironment(
-    'JEEFFARE_IOS_URL',
-    defaultValue: '',
-  );
-
-  final _shareButtonKey = GlobalKey();
-  bool _sharingDownload = false;
-  Uri? get _downloadPageUri => publicDownloadUri(_downloadPageUrl);
-  Uri? get _apkDownloadUri => publicDownloadUri(_androidApkUrl);
-  Uri? get _iosDownloadUri => publicDownloadUri(_iosUrl);
-  bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
-  Uri? get _profileDownloadUri => _isIos ? _iosDownloadUri : _apkDownloadUri;
+  late final Future<PackageInfo?> _appInfoFuture = _loadAppInfo();
 
   String? locationMessage;
   bool routeLoading = false;
@@ -176,69 +152,6 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('jeepfare-default-passenger', value);
     if (mounted) setState(() => passenger = value);
-  }
-
-  void _showApkMessage(String message) {
-    final navigator = _navigatorKey.currentState;
-    if (navigator == null) return;
-    ScaffoldMessenger.maybeOf(navigator.context)?.showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  Future<void> _openApkDownload() async {
-    final uri = _profileDownloadUri;
-    if (uri == null) {
-      _showApkMessage(_isIos
-          ? 'iOS version coming soon'
-          : 'The Android APK download link is not configured yet.');
-      return;
-    }
-    if (_apkOpening) return;
-    setState(() => _apkOpening = true);
-    try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (mounted) {
-        _showApkMessage(opened
-            ? (_isIos
-                ? 'Follow the App Store or TestFlight instructions to install JeepFare.'
-                : 'After downloading, open the APK. Android may ask you to allow installs from this browser.')
-            : 'Could not open the APK download link. Try again.');
-      }
-    } catch (error) {
-      debugPrint('[JeepFare][Profile] APK link failed: $error');
-      if (mounted) _showApkMessage('Could not open the APK download link.');
-    } finally {
-      if (mounted) setState(() => _apkOpening = false);
-    }
-  }
-
-  Future<void> _shareApkDownloadLink() async {
-    final uri = _downloadPageUri;
-    if (uri == null) {
-      _showApkMessage(
-          'The public JeepFare download page URL is not configured yet.');
-      return;
-    }
-    if (_sharingDownload) return;
-    setState(() => _sharingDownload = true);
-    try {
-      final box =
-          _shareButtonKey.currentContext?.findRenderObject() as RenderBox?;
-      await SharePlus.instance.share(ShareParams(
-        sharePositionOrigin:
-            box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-        text: 'Download and install JeepFare: $uri',
-        subject: 'Download JeepFare',
-      ));
-    } catch (error) {
-      debugPrint('[JeepFare][Profile] Share APK link failed: $error');
-      if (mounted) {
-        _showApkMessage('Could not share the download link. Try again.');
-      }
-    } finally {
-      if (mounted) setState(() => _sharingDownload = false);
-    }
   }
 
   Future<void> _editProfile() async {
@@ -2670,8 +2583,6 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                 _profileIdentity(displayName, scale),
                                 const SizedBox(height: 12),
                                 _profileStats(scale),
-                                SizedBox(height: 12 * scale),
-                                _apkCard(scale),
                                 const SizedBox(height: 18),
                                 SizedBox(
                                     height: 48,
@@ -2692,11 +2603,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                               fontWeight: FontWeight.w700)),
                                     )),
                                 const SizedBox(height: 12),
-                                const Text(
-                                    'JeepFare v1.0.0 · Made in the Philippines',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        color: Color(0xffa8b7c9), fontSize: 9)),
+                                _profileAppVersion(),
                               ])))),
             ),
           ]);
@@ -2789,168 +2696,31 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         ]),
       );
 
-  Widget _apkCard(double scale) {
-    final pageUri = _downloadPageUri;
-    final downloadUri = _profileDownloadUri;
-    final qrSize = (148 * scale).clamp(120.0, 176.0);
-    return Container(
-      padding: EdgeInsets.all(14 * scale),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xffe4edf7)),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x10082b55), blurRadius: 16, offset: Offset(0, 5))
-        ],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-                color: const Color(0xffe9f3ff),
-                borderRadius: BorderRadius.circular(13)),
-            child: const Icon(Icons.android_rounded, color: blue, size: 25),
-          ),
-          const SizedBox(width: 11),
-          const Expanded(
-            child: Text('Download JeepFare APK',
-                style: TextStyle(
-                    color: navy, fontSize: 14, fontWeight: FontWeight.w800)),
-          ),
-        ]),
-        const SizedBox(height: 9),
-        Text(
-          _isIos
-              ? 'Scan the QR code to open the JeepFare installation page.'
-              : 'Scan the QR code to download and install JeepFare on your Android phone.',
-          style:
-              const TextStyle(color: Color(0xff718096), fontSize: 11, height: 1.45),
-        ),
-        const SizedBox(height: 13),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: const Color(0xffe6edf5))),
-            child: pageUri == null
-                ? SizedBox(
-                    width: qrSize,
-                    height: qrSize,
-                    child: const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text('Download page URL not configured',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: navy,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700)),
-                            SizedBox(height: 7),
-                            Text(
-                              'Please try again later.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: Colors.blueGrey,
-                                  fontSize: 10,
-                                  height: 1.35),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                : QrImageView(
-                    key: ValueKey(pageUri.toString()),
-                    data: pageUri.toString(),
-                    version: QrVersions.auto,
-                    size: qrSize,
-                    backgroundColor: Colors.white,
-                    semanticsLabel:
-                        'QR code for the JeepFare download landing page',
-                    errorStateBuilder: (context, error) => SizedBox(
-                      width: qrSize,
-                      height: qrSize,
-                      child: const Center(
-                        child: Text('QR code unavailable',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                color: Colors.redAccent, fontSize: 11)),
-                      ),
-                    ),
-                  ),
-          ),
-        ),
-        if (downloadUri == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-                _isIos
-                    ? 'iOS version coming soon'
-                    : 'Android download is currently unavailable.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.blueGrey, fontSize: 11)),
-          ),
-        const SizedBox(height: 13),
-        LayoutBuilder(builder: (context, constraints) {
-          final stackButtons = constraints.maxWidth < 310;
-          final downloadButton = FilledButton.icon(
-            onPressed:
-                downloadUri == null || _apkOpening ? null : _openApkDownload,
-            icon: _apkOpening
-                ? const SizedBox(
-                    width: 17,
-                    height: 17,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.download_rounded, size: 17),
-            label: const Text('Download JeepFare'),
-            style: FilledButton.styleFrom(
-                backgroundColor: blue,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 44),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13))),
-          );
-          final shareButton = OutlinedButton.icon(
-            key: _shareButtonKey,
-            onPressed: pageUri == null || _sharingDownload
-                ? null
-                : _shareApkDownloadLink,
-            icon: const Icon(Icons.share_rounded, size: 16),
-            label: const Text('Share Download Link'),
-            style: OutlinedButton.styleFrom(
-                foregroundColor: navy,
-                minimumSize: const Size(0, 44),
-                side: const BorderSide(color: Color(0xffd7e2ee)),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13))),
-          );
-          if (stackButtons) {
-            return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  downloadButton,
-                  const SizedBox(height: 8),
-                  shareButton,
-                ]);
-          }
-          return Row(children: [
-            Expanded(child: downloadButton),
-            const SizedBox(width: 8),
-            Expanded(child: shareButton),
-          ]);
-        }),
-      ]),
-    );
+  Future<PackageInfo?> _loadAppInfo() async {
+    try {
+      return await PackageInfo.fromPlatform();
+    } catch (error) {
+      debugPrint('[JeepFare][Profile] App version unavailable: $error');
+      return null;
+    }
   }
+
+  Widget _profileAppVersion() => FutureBuilder<PackageInfo?>(
+        future: _appInfoFuture,
+        builder: (context, snapshot) {
+          final info = snapshot.data;
+          final label = info != null && info.version.isNotEmpty
+              ? 'JeepFare v${info.version} (build ${info.buildNumber})'
+              : snapshot.connectionState == ConnectionState.waiting
+                  ? 'JeepFare'
+                  : 'JeepFare - Version unavailable';
+          return Text(
+            '$label | Made in the Philippines',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xffa8b7c9), fontSize: 9),
+          );
+        },
+      );
 
   String _profileInitials(String displayName) {
     final parts = displayName
@@ -2982,8 +2752,6 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                   : '₱${tripHistory.fold<double>(0, (sum, item) => sum + ((item['farePhp'] as num?)?.toDouble() ?? 0)).toStringAsFixed(0)}',
               'Fares tracked',
               scale),
-          _profileStatDivider(),
-          _profileStat('—', 'App rating', scale),
         ]),
       );
 

@@ -1,7 +1,7 @@
 name: jeepfare
 description: JeepFare trip planner Flutter Web app.
 publish_to: none
-version: 1.0.3+4
+version: 1.0.4+5
 environment:
   sdk: ">=3.4.0 <4.0.0"
 dependencies:
@@ -15,6 +15,7 @@ dependencies:
   latlong2: ^0.9.1
   geolocator: ^14.1.2
   shared_preferences: ^2.5.3
+  package_info_plus: ^10.2.2
   supabase_flutter: ^2.10.3
   url_launcher: ^6.3.2
   image_picker: ^1.1.2
