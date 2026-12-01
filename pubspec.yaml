@@ -1,7 +1,7 @@
 name: jeepfare
 description: JeepFare trip planner Flutter Web app.
 publish_to: none
-version: 1.0.1+2
+version: 1.0.3+4
 environment:
   sdk: ">=3.4.0 <4.0.0"
 dependencies:
@@ -24,9 +24,19 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 flutter:
   uses-material-design: true
   assets:
     - assets/jeepfare-logo.png
     - assets/jeep-fare.png
     - assets/map.png
+
+# Android-only launcher resources; the original logo is not modified.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/launcher/jeepfare-icon.png
+  adaptive_icon_background: "#071C20"
+  adaptive_icon_foreground: assets/launcher/jeepfare-foreground.png
+  adaptive_icon_foreground_inset: 16

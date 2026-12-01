@@ -796,7 +796,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         SizedBox(height: compact ? 5 : 20),
-                        Image.asset('assets/jeepfare-logo.png',
+                        Image.asset('assets/jeep-fare.png',
                             height: compact ? 185 : 245, fit: BoxFit.contain),
                         const Text.rich(
                             TextSpan(children: [
@@ -899,7 +899,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Center(
-                            child: Image.asset('assets/jeepfare-logo.png',
+                            child: Image.asset('assets/jeep-fare.png',
                                 height: compact ? 135 : 175,
                                 fit: BoxFit.contain)),
                         const SizedBox(height: 12),
