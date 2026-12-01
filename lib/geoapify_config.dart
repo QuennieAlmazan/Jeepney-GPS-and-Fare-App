@@ -1,5 +1,5 @@
-/// Public Geoapify key supplied at build time for this Flutter Web client.
-/// Browser requests expose this key; restrict it by referrer/API in Geoapify.
+/// Geoapify key supplied at build time for Flutter Android and Web.
+/// Client builds include this key. Use Geoapify restrictions appropriate to each platform.
 ///
 /// VS Code launch and task configurations load the ignored `.env.local` file
 /// as Dart defines. Direct `flutter run` commands must pass the define too.

@@ -13,11 +13,11 @@ if ([string]::IsNullOrWhiteSpace($apiKey) -and (Test-Path -LiteralPath $envFile)
   }
 }
 
-if ([string]::IsNullOrWhiteSpace($apiKey)) {
+if ([string]::IsNullOrWhiteSpace($apiKey) -or $apiKey.Trim() -match '^(YOUR_.*|YOUR_KEY|CHANGE_ME)$') {
   throw 'GEOAPIFY_API_KEY is missing. Add it to .env.local or set it in the process environment.'
 }
 
-$defines = [ordered]@{ GEOAPIFY_API_KEY = $apiKey }
+$defines = [ordered]@{ GEOAPIFY_API_KEY = $apiKey.Trim() }
 $allowed = @('SUPABASE_URL', 'SUPABASE_ANON_KEY', 'JEEFFARE_DOWNLOAD_PAGE_URL', 'JEEFFARE_ANDROID_APK_URL', 'JEEFFARE_IOS_URL')
 foreach ($name in $allowed) {
   $value = [Environment]::GetEnvironmentVariable($name, 'Process')

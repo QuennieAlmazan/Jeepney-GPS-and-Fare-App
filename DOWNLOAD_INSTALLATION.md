@@ -55,3 +55,27 @@ On iPhone and iPad, scan the same QR and confirm only App Store/TestFlight is of
 The existing PNG in the repository is never displayed until release.json records its matching configured URL. With empty configuration the application does not generate a QR, and the landing page does not expose a download link.
 
 References: [Vercel static build settings](https://vercel.com/docs/builds/configure-a-build), [Vercel JSON configuration](https://vercel.com/docs/project-configuration/vercel-json), [Supabase public downloads](https://supabase.com/docs/guides/storage/serving/downloads), [Supabase bucket access](https://supabase.com/docs/guides/storage/buckets/fundamentals).
+
+## Geoapify fix for the downloadable Android APK
+
+The installed APK's "Geoapify is not configured" error means that APK was built without GEOAPIFY_API_KEY. Changing Vercel environment variables or the landing page cannot fix an APK already installed on a phone.
+
+1. Keep your valid GEOAPIFY_API_KEY in ignored `.env.local` (or the process environment). Never paste it into HTML or commit it.
+2. Build with the configured script:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_jeepfare_split_apks.ps1
+```
+
+3. Use `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. The script verifies the configured key is inside every generated APK before marking it ready. Do not use an old APK from a previous directory. Direct `flutter build apk` without Dart defines produces an unconfigured app.
+4. In Supabase Dashboard, open Storage -> jeepfare-downloads, then replace `app-arm64-v8a-release.apk` with this newly generated file. Keep the same object name and public bucket. Set a short cache lifetime or invalidate the cached object if available. No database or RLS changes are needed.
+5. Download the file again from the existing JeepFare page and install it as an update. The corrected release is version 1.0.1+2. Keep the current signing key so Android can update the existing app while retaining data. Do not uninstall just to apply this update.
+6. Open the updated app and search Bay, Laguna, then Calauan, Laguna. Check route geometry and map tiles; separately test location permission/GPS outdoors if needed.
+
+The verification script can also be run manually:
+
+```
+python scripts/verify_geoapify_apk.py build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+It reports only whether the expected key is embedded, never its value. If Geoapify later returns 401/403 instead of "not configured", review the key's API permissions and platform restrictions in the Geoapify dashboard. A native APK does not make its requests from the Vercel website origin.

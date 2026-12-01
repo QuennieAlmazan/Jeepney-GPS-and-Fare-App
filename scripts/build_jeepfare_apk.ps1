@@ -60,6 +60,9 @@ if (-not (Test-Path -LiteralPath $apkPath -PathType Leaf)) {
   throw "Flutter completed without producing the expected APK: $apkPath"
 }
 
+& python (Join-Path $PSScriptRoot 'verify_geoapify_apk.py') $apkPath
+if ($LASTEXITCODE -ne 0) { throw 'APK verification failed. Do not upload this release.' }
+
 $apk = Get-Item -LiteralPath $apkPath
 $sizeText = if ($apk.Length -ge 1MB) {
   '{0:N2} MB' -f ($apk.Length / 1MB)

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $envFile = Join-Path $projectRoot '.env.local'
-$buildDir = Join-Path $projectRoot 'build\jeepfare-split'
+$buildDir = Join-Path $projectRoot 'build'
 $apiKey = $env:GEOAPIFY_API_KEY
 
 if ([string]::IsNullOrWhiteSpace($apiKey) -and (Test-Path -LiteralPath $envFile -PathType Leaf)) {
@@ -23,7 +23,6 @@ $logFile = Join-Path $env:TEMP ("jeepfare-split-build-{0}.log" -f [guid]::NewGui
 try {
   $flutterArgs = @(
     'build', 'apk', '--release', '--split-per-abi',
-    "--build-dir=$buildDir",
     '--dart-define-from-file=.dart_defines.json'
   )
   $ErrorActionPreference = 'Continue'
@@ -49,6 +48,8 @@ foreach ($variant in $variants) {
   if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
     throw "Expected split APK was not generated: $path"
   }
+  & python (Join-Path $PSScriptRoot 'verify_geoapify_apk.py') $path
+  if ($LASTEXITCODE -ne 0) { throw 'APK verification failed. Do not upload this release.' }
   $apk = Get-Item -LiteralPath $path
   Write-Host ("{0} ({1:N2} MB)" -f $apk.FullName, ($apk.Length / 1MB))
 }
