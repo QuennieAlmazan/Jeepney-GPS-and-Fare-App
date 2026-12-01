@@ -25,3 +25,9 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+
+.dart_tool/
+.local-app-data/
+supabase/.temp/
+public/downloads/*.apk
