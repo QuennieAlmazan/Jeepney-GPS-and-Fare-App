@@ -1,0 +1,10 @@
+{
+  "description": "Plan jeepney trips across the Philippines with GPS maps, route options, and estimated fares in pesos, helping commuters compare routes and travel costs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
