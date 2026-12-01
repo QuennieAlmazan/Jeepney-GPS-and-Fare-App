@@ -27,6 +27,15 @@
       h2 { margin: 0 0 10px; font-size: 18px; letter-spacing: -.02em; }
       .muted { margin: 0; color: #687d94; font-size: 13px; line-height: 1.6; }
       .download { display: flex; min-height: 58px; align-items: center; justify-content: center; gap: 10px; margin-top: 21px; padding: 12px 18px; border-radius: 16px; color: white; background: #1677ff; box-shadow: 0 8px 18px #1677ff35; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; transition: transform .16s ease, background .16s ease; }
+      .platform-options { display: grid; gap: 24px; }
+      .platform-heading { display: flex; align-items: center; gap: 10px; }
+      .platform-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; color: #1260ae; background: #e9f3ff; }
+      .platform-icon svg { width: 23px; height: 23px; fill: currentColor; }
+      #ios-section { padding-top: 24px; border-top: 1px solid #e3ebf4; }
+      .download-ios { background: #102d4f; box-shadow: 0 8px 18px #102d4f20; }
+      .download-ios:hover { background: #194572; }
+      button.download { width: 100%; border: 0; font-family: inherit; cursor: default; }
+      button.download:disabled { color: #526b85; background: #e9eff6; box-shadow: none; transform: none; }
       .download:hover { transform: translateY(-1px); background: #0868ef; }
       .download[aria-disabled="true"] { opacity: .55; pointer-events: none; }
       [hidden], .download[hidden], .ios-coming[hidden], .open-app[hidden] { display: none !important; }
@@ -121,18 +130,23 @@
       <section class="content" aria-label="Get the JeepFare app">
         <div class="download-card" aria-live="polite">
           <span id="device-badge" class="device-badge">JeepFare for your phone</span>
-          <div id="android-section" hidden>
-            <h2>Ready for your next ride?</h2>
+          <div class="platform-options">
+          <div id="android-section">
+            <h2 class="platform-heading"><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m17.6 9.5 1.8-3.1-.9-.5-1.8 3.1a11 11 0 0 0-9.4 0L5.5 5.9l-.9.5 1.8 3.1A9 9 0 0 0 2 17h20a9 9 0 0 0-4.4-7.5ZM7.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg></span>JeepFare for Android</h2>
             <p class="muted">Get JeepFare for Android using the official APK download below.</p>
             <a id="download-button" class="download" href="https://gphrzacbffusbidwygcs.supabase.co/storage/v1/object/public/jeepfare-downloads/app-arm64-v8a-release.apk?download=JeepFare-v1.0.3-arm64-v8a.apk&amp;v=1.0.3" download="JeepFare-v1.0.3-arm64-v8a.apk" aria-describedby="apk-meta">Download JeepFare APK</a>
             <p id="apk-meta" class="file-meta">Version 1.0.3 &middot; Android ARM64<br />JeepFare-v1.0.3-arm64-v8a.apk</p>
             <p id="download-status" class="download-status" role="status" hidden>Download requested. When it finishes, open JeepFare-v1.0.3-arm64-v8a.apk from your browser downloads, allow installation from this source if asked, then tap Update or Install and open JeepFare. Downloading alone does not update the installed app.</p>
             <p class="install-note">If the download does not start, check your connection and tap the download button again.</p>
           </div>
-          <div id="ios-section" hidden>
-            <h2>iOS Coming Soon</h2>
+          <div id="ios-section">
+            <h2 class="platform-heading"><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.8 12.8c0-2 1.6-3 1.7-3.1-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.6 0-1.6-.8-2.7-.8-1.4 0-2.8.9-3.5 2.2-1.5 2.6-.4 6.5 1 8.6.7 1 1.5 2.1 2.6 2 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.6-2 .8-1.2 1.1-2.3 1.2-2.4-.1 0-2.3-.9-2.3-3.7ZM14.7 6.7c.6-.8 1.1-1.9 1-3-.9.1-2.1.6-2.8 1.4-.6.7-1.2 1.8-1.1 2.9 1 .1 2.2-.5 2.9-1.3Z"/></svg></span>JeepFare for iOS</h2>
             <p class="muted">JeepFare for iPhone and iPad is on the way. Check back here for an official App Store or TestFlight release.</p>
+            <a id="ios-download-button" class="download download-ios" hidden>Download for iOS</a>
+            <button id="ios-coming-soon" class="download" type="button" disabled>Coming Soon</button>
+            <p id="ios-availability" class="file-meta">iOS Coming Soon &middot; No official release available yet</p>
             <p class="install-note">The Android APK cannot be installed on iOS.</p>
+          </div>
           </div>
           <div id="desktop-section" hidden>
             <h2>Your next ride starts on Android</h2>
@@ -143,7 +157,7 @@
         </div>
         <aside class="qr-card" aria-labelledby="qr-title">
           <h2 id="qr-title">Take JeepFare with you</h2>
-          <p class="muted">Scan with an Android phone to get the app.</p>
+          <p class="muted">Scan with your phone camera for Android downloads and iOS availability.</p>
           <div id="qr" class="qr-frame" role="img" aria-label="QR code for this JeepFare download page"><span id="qr-pending" class="qr-pending" role="status">Preparing your QR code...</span></div>
           <a id="qr-link" class="qr-link" hidden></a>
           <p id="qr-hint" class="muted">One link for every device.</p>
@@ -173,8 +187,29 @@
         return /Android/i.test(device.userAgent || '') ? 'android' : 'desktop';
       }
       const device = visitorDevice(navigator);
-      byId(device + '-section').hidden = false;
-      byId('device-badge').textContent = { android: 'JeepFare for Android', ios: 'JeepFare for iOS', desktop: 'Made for your Android phone' }[device];
+      // Set this to the official HTTPS App Store or TestFlight URL when published.
+      // Leave empty until an official iOS release exists; never use a placeholder.
+      const IOS_DOWNLOAD_URL = '';
+      function iosDistributionUrl(value) {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' && !url.username && !url.password &&
+            ['apps.apple.com', 'testflight.apple.com'].includes(url.hostname.toLowerCase()) ? url : null;
+        } catch { return null; }
+      }
+      const iosUrl = iosDistributionUrl(IOS_DOWNLOAD_URL);
+      if (iosUrl) {
+        const button = byId('ios-download-button');
+        button.href = iosUrl.href;
+        button.textContent = iosUrl.hostname === 'testflight.apple.com' ? 'Join JeepFare on TestFlight' : 'Download on the App Store';
+        button.hidden = false;
+        byId('ios-coming-soon').hidden = true;
+        byId('ios-availability').textContent = 'Official JeepFare release for iPhone and iPad';
+      }
+      // Desktop shows both platforms; iPhone never receives an APK download button.
+      byId('android-section').hidden = device === 'ios';
+      byId('desktop-section').hidden = device !== 'desktop';
+      byId('device-badge').textContent = { android: 'JeepFare for Android', ios: 'JeepFare for iOS', desktop: 'Choose your platform' }[device];
       byId('install-section').hidden = device !== 'android';
       // A click requests a real browser download. It cannot confirm its completion.
       byId('download-button').addEventListener('click', () => {
@@ -210,7 +245,7 @@
           qr.make();
           byId('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
         } catch (error) {
-          byId('qr-pending').textContent = 'QR code unavailable. Open the link below on your Android phone.';
+          byId('qr-pending').textContent = 'QR code unavailable. Open the link below on your phone.';
         }
       }
       window.addEventListener('DOMContentLoaded', renderQr, { once: true });
