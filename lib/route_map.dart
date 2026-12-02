@@ -295,7 +295,7 @@ class _LagunaHomeMapState extends State<LagunaHomeMap> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   child: Text(
-                      '© OpenStreetMap contributors',
+                      'Geoapify \u00B7 \u00A9 OpenStreetMap contributors',
                       style: TextStyle(fontSize: 8, color: navy)),
                 ),
               ),
@@ -559,7 +559,8 @@ class _RouteMapWidgetState extends State<RouteMapWidget> {
                     borderRadius: BorderRadius.all(Radius.circular(6))),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Text('Geoapify · © OpenStreetMap contributors',
+                  child: Text(
+                      'Geoapify \u00B7 \u00A9 OpenStreetMap contributors',
                       style: TextStyle(fontSize: 8, color: navy)),
                 ),
               ),

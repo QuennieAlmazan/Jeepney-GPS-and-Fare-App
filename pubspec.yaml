@@ -31,6 +31,7 @@ flutter:
   assets:
     - assets/jeepfare-logo.png
     - assets/jeep-fare.png
+    - assets/launcher/jeepfare-icon.png
     - assets/map.png
 
 # Android-only launcher resources; the original logo is not modified.

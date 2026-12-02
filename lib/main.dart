@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -293,7 +294,12 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
               body: Center(
                   child: ConstrainedBox(
                       constraints: BoxConstraints(
-                          maxWidth: c.maxWidth > 650 ? 430 : double.infinity,
+                          maxWidth: c.maxWidth > 650 &&
+                                  !(kIsWeb &&
+                                      defaultTargetPlatform ==
+                                          TargetPlatform.iOS)
+                              ? 430
+                              : double.infinity,
                           maxHeight: c.maxHeight),
                       child:
                           Container(color: Colors.white, child: _screen()))))));
@@ -387,53 +393,43 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
 
   Future<void> _useCurrentLocation() async {
     try {
-      // Resolve permission first so permission problems are never reported as
-      // a disabled system Location toggle.
-      var permission = await Geolocator.checkPermission();
-      debugPrint('[JeepFare][Location] checkPermission=$permission');
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        debugPrint('[JeepFare][Location] requestPermission=$permission');
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        debugPrint('[JeepFare][Location] permission denied: $permission');
-        if (!mounted) return;
-        setState(() => locationMessage = permission ==
-                LocationPermission.deniedForever
-            ? (kIsWeb
-                ? 'Location is blocked. Allow location for this website in Safari Settings and try again.'
-                : 'Location permission is blocked. Allow it in JeepFare app settings to use GPS.')
-            : 'Location permission was denied. Allow location access to use GPS.');
-        return;
-      }
-
-      final servicesEnabled = await Geolocator.isLocationServiceEnabled();
-      debugPrint(
-        '[JeepFare][Location] servicesEnabled=$servicesEnabled, '
-        'permission=$permission, precise=${permission == LocationPermission.whileInUse || permission == LocationPermission.always}',
-      );
-      if (!servicesEnabled) {
-        // Recheck once to avoid presenting a transient/stale plugin result as
-        // definitive, especially after the user returns from Android Settings.
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-        final refreshedServiceStatus =
-            await Geolocator.isLocationServiceEnabled();
-        debugPrint(
-            '[JeepFare][Location] servicesEnabledAfterRefresh=$refreshedServiceStatus');
-        if (refreshedServiceStatus) {
-          // Continue to location retrieval; the first result was stale.
-        } else {
+      // On iOS Safari, let the browser's geolocation call own the permission
+      // prompt. The plugin's separate service/permission probes can return a
+      // null platform value in standalone web app mode.
+      var preciseLocation = kIsWeb;
+      if (!kIsWeb) {
+        var permission = await Geolocator.checkPermission();
+        debugPrint('[JeepFare][Location] checkPermission=$permission');
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+          debugPrint('[JeepFare][Location] requestPermission=$permission');
+        }
+        if (permission == LocationPermission.denied ||
+            permission == LocationPermission.deniedForever) {
+          debugPrint('[JeepFare][Location] permission denied: $permission');
           if (!mounted) return;
-          setState(() => locationMessage = kIsWeb
-              ? 'Location is unavailable. Enable Location Services and allow this website to use your location in Safari.'
-              : 'Location services are disabled. Turn on Location in Android settings and try again.');
+          setState(() => locationMessage =
+              permission == LocationPermission.deniedForever
+                  ? 'Location permission is blocked. Allow it in JeepFare app settings to use GPS.'
+                  : 'Location permission was denied. Allow location access to use GPS.');
           return;
         }
-      }
 
-      final preciseLocation = permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
+        final servicesEnabled = await Geolocator.isLocationServiceEnabled();
+        debugPrint(
+            '[JeepFare][Location] servicesEnabled=$servicesEnabled, permission=$permission');
+        if (!servicesEnabled) {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          if (!await Geolocator.isLocationServiceEnabled()) {
+            if (!mounted) return;
+            setState(() => locationMessage =
+                'Location services are disabled. Turn on Location in device settings and try again.');
+            return;
+          }
+        }
+        preciseLocation = permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always;
+      }
       debugPrint(
           '[JeepFare][Location] preciseLocationGranted=$preciseLocation');
       if (!preciseLocation) {
@@ -507,7 +503,9 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
       if (!mounted) return;
       final message = error is FormatException
           ? 'GPS accuracy is too low right now. Please retry in a clearer location.'
-          : 'Could not get your GPS location: $error';
+          : kIsWeb
+              ? 'Safari could not read your location. Allow location access for jeepfare.vercel.app in Safari, turn on iPhone Location Services, then try again.'
+              : 'Could not get your GPS location: $error';
       setState(() => locationMessage = message);
     }
   }
@@ -762,6 +760,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        _brandLockup(),
+                        SizedBox(height: compact ? 14 : 20),
                         ClipRRect(
                             borderRadius: BorderRadius.circular(26),
                             child: AspectRatio(
@@ -815,6 +815,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        _brandLockup(),
+                        SizedBox(height: compact ? 8 : 14),
                         Center(
                             child: Image.asset('assets/jeep-fare.png',
                                 height: compact ? 135 : 175,
@@ -866,6 +868,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
               child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(24, compact ? 12 : 30, 24, 20),
                   child: Column(children: [
+                    _brandLockup(),
+                    SizedBox(height: compact ? 10 : 18),
                     Icon(Icons.add_location_alt_rounded,
                         size: compact ? 52 : 64, color: blue),
                     const SizedBox(height: 10),
@@ -887,10 +891,9 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                     SizedBox(height: compact ? 18 : 24),
                     ClipRRect(
                         borderRadius: BorderRadius.circular(24),
-                        child: AspectRatio(
-                            aspectRatio: 1.55,
-                            child: Image.asset('assets/map.png',
-                                fit: BoxFit.cover))),
+                        child: SizedBox(
+                            height: compact ? 150 : 190,
+                            child: const LagunaHomeMap(height: 190))),
                     if (locationMessage != null)
                       Padding(
                           padding: const EdgeInsets.only(top: 12),
@@ -937,6 +940,21 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
           ),
         ]));
       });
+
+  Widget _brandLockup() => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset('assets/launcher/jeepfare-icon.png',
+                width: 38, height: 38, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 9),
+          const Text('JeepFare',
+              style: TextStyle(
+                  color: navy, fontWeight: FontWeight.w900, fontSize: 16)),
+        ],
+      );
   InputDecoration _input(String hint, IconData icon) => InputDecoration(
       prefixIcon: Icon(icon, color: blue),
       hintText: hint,
