@@ -160,3 +160,4 @@ scripts/vercel_build.sh text eol=lf
 /assets/map.png -filter -diff -merge
 /assets/jeep-fare.png -filter -diff -merge
 /assets/launcher/jeepfare-icon.png -filter -diff -merge
+/web/icons/jeepfare-512.png -filter -diff -merge
