@@ -154,3 +154,9 @@ scripts/vercel_build.sh text eol=lf
 /public/download/jeepfare-logo.png -filter -diff -merge
 /public/download/mobile-1.png -filter -diff -merge
 /public/download/mobile-2.png -filter -diff -merge
+
+# Flutter compiles these images into the iOS web app. Keep their actual bytes
+# in Git so Vercel does not build with unresolved Git LFS pointer files.
+/assets/map.png -filter -diff -merge
+/assets/jeep-fare.png -filter -diff -merge
+/assets/launcher/jeepfare-icon.png -filter -diff -merge

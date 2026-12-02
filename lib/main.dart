@@ -289,20 +289,26 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
           scaffoldBackgroundColor: canvas,
           colorScheme: ColorScheme.fromSeed(seedColor: blue),
           fontFamily: 'Arial'),
-      home: LayoutBuilder(
-          builder: (context, c) => Scaffold(
-              body: Center(
-                  child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                          maxWidth: c.maxWidth > 650 &&
-                                  !(kIsWeb &&
-                                      defaultTargetPlatform ==
-                                          TargetPlatform.iOS)
-                              ? 430
-                              : double.infinity,
-                          maxHeight: c.maxHeight),
-                      child:
-                          Container(color: Colors.white, child: _screen()))))));
+      home: LayoutBuilder(builder: (context, c) {
+        final iosWeb =
+            kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+        return Scaffold(
+          body: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: iosWeb ? c.maxWidth : 0,
+                maxWidth: c.maxWidth > 650 && !iosWeb
+                    ? 430
+                    : iosWeb
+                        ? c.maxWidth
+                        : double.infinity,
+                maxHeight: c.maxHeight,
+              ),
+              child: Container(color: Colors.white, child: _screen()),
+            ),
+          ),
+        );
+      }));
   Future<void> _findRoute() async {
     if (routeLoading) return;
     if (from == null || to == null) return;
