@@ -156,6 +156,86 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
     if (mounted) setState(() => passenger = value);
   }
 
+  Future<void> _savePlaceToProfile(Place? place) async {
+    if (place == null) return;
+    final alreadySaved = savedPlaces.any((item) =>
+        item['id']?.toString() == place.id.toString() ||
+        (item['lat']?.toString() == place.lat &&
+            item['lon']?.toString() == place.lon));
+    if (alreadySaved) {
+      _showProfileMessage(
+          'Already saved', '${place.label} is in your saved places.');
+      return;
+    }
+    final savedPlace = <String, dynamic>{
+      'id': place.id,
+      'label': place.label,
+      'lat': place.lat,
+      'lon': place.lon,
+      'municipality': place.municipality,
+      'county': place.county,
+      'state': place.state,
+      'countryCode': place.countryCode,
+    };
+    final updatedPlaces = [...savedPlaces, savedPlace];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('jeepfare-saved-places', jsonEncode(updatedPlaces));
+      if (!mounted) return;
+      setState(() => savedPlaces = updatedPlaces);
+      ScaffoldMessenger.of(_navigatorKey.currentContext ?? context)
+          .showSnackBar(
+        const SnackBar(content: Text('Place saved to your profile.')),
+      );
+    } catch (error) {
+      debugPrint('[JeepFare][Profile] Could not save place: $error');
+      if (mounted) {
+        _showProfileMessage('Could not save place',
+            'Please try again. Your other profile information is safe.');
+      }
+    }
+  }
+
+  Future<void> _removeSavedPlace(Map<String, dynamic> place) async {
+    final updatedPlaces = savedPlaces
+        .where((item) => item['id']?.toString() != place['id']?.toString())
+        .toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('jeepfare-saved-places', jsonEncode(updatedPlaces));
+      if (mounted) setState(() => savedPlaces = updatedPlaces);
+    } catch (error) {
+      debugPrint('[JeepFare][Profile] Could not remove saved place: $error');
+      if (mounted) {
+        _showProfileMessage('Could not remove place', 'Please try again.');
+      }
+    }
+  }
+
+  void _useSavedPlace(Map<String, dynamic> savedPlace,
+      {required bool asOrigin}) {
+    final place = Place(
+      id: int.tryParse(savedPlace['id']?.toString() ?? '') ?? 0,
+      label: savedPlace['label']?.toString() ?? 'Saved place',
+      lat: savedPlace['lat']?.toString() ?? '',
+      lon: savedPlace['lon']?.toString() ?? '',
+      municipality: savedPlace['municipality']?.toString() ?? '',
+      county: savedPlace['county']?.toString() ?? '',
+      state: savedPlace['state']?.toString() ?? '',
+      countryCode: savedPlace['countryCode']?.toString() ?? '',
+    );
+    setState(() {
+      if (asOrigin) {
+        from = place;
+        origin = place.label;
+      } else {
+        to = place;
+        destination = place.label;
+      }
+      page = 'planner';
+    });
+  }
+
   Future<void> _editProfile() async {
     final result = await showModalBottomSheet<Map<String, String>>(
       context: _navigatorKey.currentContext ?? context,
@@ -2612,6 +2692,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                 const SizedBox(height: 12),
                                 _profileStats(scale),
                                 const SizedBox(height: 18),
+                                _profileSavedPlaces(scale),
+                                const SizedBox(height: 18),
                                 SizedBox(
                                     height: 48,
                                     child: TextButton.icon(
@@ -2782,6 +2864,137 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
               scale),
         ]),
       );
+
+  Widget _profileSavedPlaces(double scale) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text('Saved places',
+                  style: TextStyle(
+                      color: navy,
+                      fontSize: 15 * scale,
+                      fontWeight: FontWeight.w800)),
+            ),
+            Text('${savedPlaces.length}/8',
+                style: const TextStyle(
+                    color: Color(0xff91a0b2),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700)),
+          ]),
+          const SizedBox(height: 4),
+          const Text(
+              'Keep your favorite Laguna stops ready for your next trip.',
+              style: TextStyle(color: Color(0xff8291a4), fontSize: 11)),
+          if (from != null || to != null) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              if (from != null)
+                _savePlaceButton('Save start', from!, Icons.trip_origin),
+              if (to != null)
+                _savePlaceButton('Save destination', to!, Icons.place_outlined),
+            ]),
+          ],
+          const SizedBox(height: 10),
+          if (savedPlaces.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xffe7eef5)),
+              ),
+              child: Row(children: [
+                const Icon(Icons.bookmark_border_rounded, color: blue),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                      'Save a place from your trip planner to see it here.',
+                      style: TextStyle(
+                          color: Color(0xff71829a), fontSize: 11, height: 1.4)),
+                ),
+                TextButton(
+                    onPressed: () => setState(() => page = 'planner'),
+                    child: const Text('Plan')),
+              ]),
+            )
+          else
+            ...savedPlaces.map(_savedPlaceCard),
+          if (savedPlaces.length >= 8)
+            const Padding(
+              padding: EdgeInsets.only(top: 5),
+              child: Text('Remove a saved place to add another.',
+                  style: TextStyle(color: Color(0xff8291a4), fontSize: 10)),
+            ),
+        ],
+      );
+
+  Widget _savePlaceButton(String label, Place place, IconData icon) =>
+      OutlinedButton.icon(
+        onPressed: savedPlaces.length >= 8
+            ? null
+            : () => _savePlaceToProfile(place),
+        icon: Icon(icon, size: 16),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: blue,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+          side: const BorderSide(color: Color(0xffdce8f6)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+
+  Widget _savedPlaceCard(Map<String, dynamic> place) {
+    final label = place['label']?.toString() ?? 'Saved place';
+    final detail = [
+      place['municipality']?.toString(),
+      place['county']?.toString(),
+    ].where((part) => part != null && part.isNotEmpty).join(', ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xffe7eef5)),
+      ),
+      child: ListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.only(left: 12, right: 5),
+        leading: const CircleAvatar(
+          radius: 18,
+          backgroundColor: Color(0xffeaf3ff),
+          child: Icon(Icons.place_rounded, color: blue, size: 18),
+        ),
+        title: Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                color: navy, fontSize: 12, fontWeight: FontWeight.w700)),
+        subtitle: Text(detail.isEmpty ? 'Saved on this device' : detail,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Color(0xff91a0b2), fontSize: 10)),
+        trailing: PopupMenuButton<String>(
+          tooltip: 'Saved place actions',
+          onSelected: (action) {
+            if (action == 'origin') _useSavedPlace(place, asOrigin: true);
+            if (action == 'destination') {
+              _useSavedPlace(place, asOrigin: false);
+            }
+            if (action == 'remove') _removeSavedPlace(place);
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'origin', child: Text('Use as start')),
+            PopupMenuItem(
+                value: 'destination', child: Text('Use as destination')),
+            PopupMenuItem(value: 'remove', child: Text('Remove')),
+          ],
+          icon: const Icon(Icons.more_vert, color: Color(0xff71829a)),
+        ),
+      ),
+    );
+  }
 
   Widget _profileStat(String value, String label, double scale) => Expanded(
         child: Column(children: [
