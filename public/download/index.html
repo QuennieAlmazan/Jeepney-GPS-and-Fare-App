@@ -12,16 +12,19 @@
       * { box-sizing: border-box; }
       body { min-width: 0; min-height: 100svh; margin: 0; display: grid; place-items: center; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); }
       .shell { width: min(100%, 960px); overflow: hidden; background: white; border: 1px solid #e2eaf3; border-radius: 28px; box-shadow: 0 24px 70px #12375b16; }
-      .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr); align-items: center; gap: 34px; padding: clamp(26px, 6vw, 58px); color: white; background: linear-gradient(135deg, #082b55, #1260ae); }
+      .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, .92fr); align-items: center; gap: 28px; min-height: 430px; padding: clamp(28px, 5vw, 54px); color: white; background: linear-gradient(135deg, #082b55, #1260ae); }
       .brand { display: flex; align-items: center; gap: 13px; }
-      .brand img { width: 58px; height: 58px; }
+      .brand img { width: 92px; height: 58px; object-fit: contain; object-position: left center; }
       .brand-name { font-size: 19px; font-weight: 850; letter-spacing: -.03em; }
       .eyebrow { margin: 32px 0 10px; color: #a9d7ff; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
       h1 { margin: 0; font-size: clamp(34px, 6vw, 54px); line-height: 1.02; letter-spacing: -.045em; }
       .description { max-width: 490px; margin: 16px 0 0; color: #d6e8fa; font-size: 16px; line-height: 1.6; }
       .version { display: inline-flex; margin-top: 19px; padding: 7px 11px; border: 1px solid #ffffff3c; border-radius: 999px; color: #e8f4ff; font-size: 12px; font-weight: 700; }
-      .hero-logo { display: grid; place-items: center; min-height: 220px; border: 1px solid #ffffff24; border-radius: 25px; background: #ffffff10; }
-      .hero-logo img { width: min(76%, 210px); height: auto; filter: drop-shadow(0 12px 15px #00182c70); }
+      .hero-phones { position: relative; height: 365px; min-width: 330px; }
+      .hero-phones::before { content: ''; position: absolute; inset: 42px -20px 0 30px; border: 1px solid #ffffff26; border-radius: 26px; background: #ffffff0d; }
+      .hero-phones img { position: absolute; bottom: 0; height: auto; filter: drop-shadow(0 20px 18px #00182c65); }
+      .hero-phone-one { right: 94px; width: 205px; transform: rotate(-14deg); }
+      .hero-phone-two { right: -2px; width: 198px; transform: rotate(4deg); }
       .content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .75fr); gap: 26px; padding: clamp(22px, 5vw, 42px); }
       .download-card, .qr-card { padding: 23px; border: 1px solid #e3ebf4; border-radius: 22px; background: #fff; }
       h2 { margin: 0 0 10px; font-size: 18px; letter-spacing: -.02em; }
@@ -64,11 +67,13 @@
       @media (max-width: 650px) {
         body { display: block; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
         .shell { border-radius: 22px; }
-        .hero { grid-template-columns: 1fr; gap: 20px; padding: 25px 22px 22px; }
-        .brand img { width: 48px; height: 48px; }
+        .hero { grid-template-columns: 1fr; gap: 8px; min-height: 0; padding: 25px 22px 0; }
+        .brand img { width: 76px; height: 48px; }
         .eyebrow { margin-top: 25px; }
-        .hero-logo { min-height: 135px; }
-        .hero-logo img { width: 118px; }
+        .hero-phones { height: 265px; min-width: 0; margin: 6px -8px 0; }
+        .hero-phones::before { inset: 35px 10px 0; }
+        .hero-phone-one { right: 39%; width: 156px; }
+        .hero-phone-two { right: 2%; width: 151px; }
         .content { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
         .download-card, .qr-card { padding: 19px; }
         .qr-card { display: grid; grid-template-columns: 1fr 104px; gap: 0 12px; text-align: left; }
@@ -105,7 +110,6 @@
       .qr-link { display: block; margin-top: 10px; color: #145da7; font-size: 11px; overflow-wrap: anywhere; }
       @media (max-width: 800px) {
         .hero { grid-template-columns: 1fr; }
-        .hero-logo { display: none; }
       }
       @media (max-width: 650px) {
         .qr-card { display: flex; text-align: center; }
@@ -120,13 +124,16 @@
     <main class="shell">
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <div class="brand"><img src="./laguna-go-logo.svg?v=1.0.4" alt="JeepFare logo" width="58" height="58" /><span class="brand-name">JeepFare</span></div>
+          <div class="brand"><img src="./jeepfare-logo.png" alt="JeepFare jeepney logo" width="92" height="58" /><span class="brand-name">JeepFare</span></div>
           <p class="eyebrow">Your everyday jeepney companion</p>
           <h1 id="page-title">Know your fare.<br />Enjoy the ride.</h1>
           <p class="description">Plan your route around Laguna, follow your trip, and check estimated jeepney fares before you ride.</p>
           <span class="version">Made for your journeys around Laguna</span>
         </div>
-        <div class="hero-logo"><img src="./laguna-go-logo.svg?v=1.0.4" alt="JeepFare app icon" width="210" height="210" /></div>
+        <div class="hero-phones" aria-label="JeepFare mobile app previews">
+          <img class="hero-phone-one" src="./mobile-1.png" alt="JeepFare route planning screen" width="388" height="619" />
+          <img class="hero-phone-two" src="./mobile-2.png" alt="JeepFare trip and fare screen" width="489" height="637" />
+        </div>
       </section>
       <section class="content" aria-label="Get the JeepFare app">
         <div class="download-card" aria-live="polite">
