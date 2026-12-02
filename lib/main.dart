@@ -2631,49 +2631,84 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
             Container(
               width: double.infinity,
               padding: EdgeInsets.fromLTRB(
-                  horizontalPadding, 14, horizontalPadding, 24),
+                  horizontalPadding, 14, horizontalPadding, 22),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [Color(0xff082b55), Color(0xff105493)]),
                 borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(25)),
+                    BorderRadius.vertical(bottom: Radius.circular(28)),
               ),
-              child: Center(
-                  child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: Row(children: [
-                        Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              const Text('MY ACCOUNT',
-                                  style: TextStyle(
-                                      color: Color(0xff84c7ff),
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.5)),
-                              const SizedBox(height: 6),
-                              Text('Profile',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 25 * scale,
-                                      fontWeight: FontWeight.w900)),
-                            ])),
-                        Material(
-                            color: Colors.white.withValues(alpha: .14),
-                            borderRadius: BorderRadius.circular(14),
-                            child: InkWell(
+              child: Stack(children: [
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: .08), width: 7),
+                    ),
+                  ),
+                ),
+                Center(
+                    child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Row(children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(
+                                  color: Colors.white.withValues(alpha: .12)),
+                            ),
+                            child: const Icon(Icons.directions_bus_rounded,
+                                color: Colors.white, size: 24),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                const Text('JEEFARE COMMUTER',
+                                    style: TextStyle(
+                                        color: Color(0xff84c7ff),
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 1.35)),
+                                const SizedBox(height: 4),
+                                Text('Profile',
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 23 * scale,
+                                        fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 2),
+                                const Text('Your details and saved places',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: Color(0xffcfe7ff), fontSize: 10)),
+                              ])),
+                          const SizedBox(width: 8),
+                          Material(
+                              color: Colors.white.withValues(alpha: .14),
                               borderRadius: BorderRadius.circular(14),
-                              onTap: () => _showProfileSettings(),
-                              child: const SizedBox(
-                                  width: 43,
-                                  height: 43,
-                                  child: Icon(Icons.settings_outlined,
-                                      color: Colors.white, size: 20)),
-                            )),
-                      ]))),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => _showProfileSettings(),
+                                child: const SizedBox(
+                                    width: 42,
+                                    height: 42,
+                                    child: Icon(Icons.settings_outlined,
+                                        color: Colors.white, size: 20)),
+                              )),
+                        ]))),
+              ]),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -2722,6 +2757,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
 
   Widget _profileIdentity(String displayName, double scale) => Material(
         color: Colors.white,
+        elevation: 1,
+        shadowColor: const Color(0xff17385d).withValues(alpha: .07),
         borderRadius: BorderRadius.circular(21),
         child: InkWell(
           borderRadius: BorderRadius.circular(21),
@@ -2759,7 +2796,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               color: navy,
-                              fontSize: 14 * scale,
+                              fontSize: 15 * scale,
                               fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
                       Text(
@@ -2769,7 +2806,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: Color(0xff91a0b2), fontSize: 9)),
+                              color: Color(0xff91a0b2), fontSize: 10)),
                       const SizedBox(height: 7),
                       Container(
                           padding: const EdgeInsets.symmetric(
@@ -2780,7 +2817,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                           child: const Text('JeepFare commuter',
                               style: TextStyle(
                                   color: Color(0xff2a9873),
-                                  fontSize: 9,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700))),
                     ])),
                 const SizedBox(width: 5),
@@ -2846,23 +2883,78 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         .toUpperCase();
   }
 
-  Widget _profileStats(double scale) => Container(
-        padding: EdgeInsets.symmetric(vertical: 12 * scale),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+  Widget _profileStats(double scale) => Row(children: [
+          _profileStatCard(
+            profileLoading ? '...' : '${tripHistory.length}',
+            'Trips recorded',
+            Icons.directions_bus_rounded,
+            scale,
+          ),
+          const SizedBox(width: 10),
+          _profileStatCard(
+            profileLoading
+                ? '...'
+                : 'PHP ${tripHistory.fold<double>(0, (sum, item) => sum + ((item['farePhp'] as num?)?.toDouble() ?? 0)).toStringAsFixed(0)}',
+            'Fare tracked',
+            Icons.payments_outlined,
+            scale,
+          ),
+        ]);
+
+  Widget _profileStatCard(
+          String value, String label, IconData icon, double scale) =>
+      Expanded(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 86),
+          padding: EdgeInsets.all(12 * scale),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xffe8eef6)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xff17385d).withValues(alpha: .04),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(children: [
+            Container(
+              width: 34 * scale,
+              height: 34 * scale,
+              decoration: BoxDecoration(
+                color: const Color(0xffedf5ff),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, color: blue, size: 18 * scale),
+            ),
+            SizedBox(width: 9 * scale),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: navy,
+                          fontSize: 15 * scale,
+                          fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 3),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: const Color(0xff8b9aab),
+                          fontSize: 9 * scale,
+                          fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ]),
         ),
-        child: Row(children: [
-          _profileStat(profileLoading ? '…' : '${tripHistory.length}',
-              'Total trips', scale),
-          _profileStatDivider(),
-          _profileStat(
-              profileLoading
-                  ? '…'
-                  : '₱${tripHistory.fold<double>(0, (sum, item) => sum + ((item['farePhp'] as num?)?.toDouble() ?? 0)).toStringAsFixed(0)}',
-              'Fares tracked',
-              scale),
-        ]),
       );
 
   Widget _profileSavedPlaces(double scale) => Column(
@@ -2876,11 +2968,16 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                       fontSize: 15 * scale,
                       fontWeight: FontWeight.w800)),
             ),
-            Text('${savedPlaces.length}/8',
-                style: const TextStyle(
-                    color: Color(0xff91a0b2),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xffeaf3ff),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text('${savedPlaces.length}/8 saved',
+                  style: const TextStyle(
+                      color: blue, fontSize: 10, fontWeight: FontWeight.w800)),
+            ),
           ]),
           const SizedBox(height: 4),
           const Text(
@@ -2903,6 +3000,13 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xffe7eef5)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff17385d).withValues(alpha: .035),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Row(children: [
                 const Icon(Icons.bookmark_border_rounded, color: blue),
@@ -2957,6 +3061,13 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xffe7eef5)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xff17385d).withValues(alpha: .035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ListTile(
         dense: true,
@@ -2974,7 +3085,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         subtitle: Text(detail.isEmpty ? 'Saved on this device' : detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xff91a0b2), fontSize: 10)),
+            style: const TextStyle(color: Color(0xff91a0b2), fontSize: 11)),
         trailing: PopupMenuButton<String>(
           tooltip: 'Saved place actions',
           onSelected: (action) {
@@ -2995,28 +3106,6 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
       ),
     );
   }
-
-  Widget _profileStat(String value, String label, double scale) => Expanded(
-        child: Column(children: [
-          Text(value,
-              style: TextStyle(
-                  color: navy,
-                  fontSize: 14 * scale,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 3),
-          Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  color: const Color(0xff9aa9bb), fontSize: 8.5 * scale)),
-        ]),
-      );
-
-  Widget _profileStatDivider() => Container(
-        width: 1,
-        height: 34,
-        color: const Color(0xffeef2f7),
-      );
 
   void _showProfileMessage(String title, String message) {
     showDialog<void>(
