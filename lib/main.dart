@@ -69,6 +69,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
   String? profileError;
   String profilePhotoUrl = '';
   String profilePhotoBase64 = '';
+  ImageProvider? profileImageProvider;
   bool profileNotificationsConfigured = false;
   List<Map<String, dynamic>> savedPlaces = [];
   late final Future<PackageInfo?> _appInfoFuture = _loadAppInfo();
@@ -97,6 +98,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
     passenger = prefs.getString('jeepfare-default-passenger') ?? passenger;
     profilePhotoUrl = prefs.getString('jeepfare-profile-photo-url') ?? '';
     profilePhotoBase64 = prefs.getString('jeepfare-profile-photo') ?? '';
+    _refreshProfileImageProvider();
     try {
       tripHistory = await tripHistoryRepository.load();
       final places =
@@ -154,6 +156,28 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('jeepfare-default-passenger', value);
     if (mounted) setState(() => passenger = value);
+  }
+
+  void _refreshProfileImageProvider() {
+    if (profilePhotoBase64.isNotEmpty) {
+      try {
+        profileImageProvider = MemoryImage(base64Decode(profilePhotoBase64));
+        return;
+      } catch (error) {
+        debugPrint('[JeepFare][Profile] Invalid saved photo: $error');
+      }
+    }
+    profileImageProvider =
+        profilePhotoUrl.isNotEmpty ? NetworkImage(profilePhotoUrl) : null;
+  }
+
+  void _handleProfileImageError() {
+    if (!mounted) return;
+    setState(() {
+      profilePhotoBase64 = '';
+      profilePhotoUrl = '';
+      profileImageProvider = null;
+    });
   }
 
   Future<void> _savePlaceToProfile(Place? place) async {
@@ -267,6 +291,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
       setState(() {
         nameController.text = name.trim();
         profilePhotoBase64 = photo;
+        _refreshProfileImageProvider();
       });
     }
   }
@@ -1183,17 +1208,11 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                     Row(children: [
                       CircleAvatar(
                           backgroundColor: Colors.white,
-                          backgroundImage: profilePhotoBase64.isNotEmpty
-                              ? MemoryImage(base64Decode(profilePhotoBase64))
-                              : profilePhotoUrl.isNotEmpty
-                                  ? NetworkImage(profilePhotoUrl)
-                                  : null,
-                          onBackgroundImageError: profilePhotoBase64.isEmpty &&
-                                  profilePhotoUrl.isNotEmpty
-                              ? (_, __) => setState(() => profilePhotoUrl = '')
+                          backgroundImage: profileImageProvider,
+                          onBackgroundImageError: profileImageProvider != null
+                              ? (_, __) => _handleProfileImageError()
                               : null,
-                          child: profilePhotoBase64.isEmpty &&
-                                  profilePhotoUrl.isEmpty
+                          child: profileImageProvider == null
                               ? Text(_initials,
                                   style: const TextStyle(
                                       color: navy, fontWeight: FontWeight.w800))
@@ -2726,6 +2745,8 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                 _profileIdentity(displayName, scale),
                                 const SizedBox(height: 12),
                                 _profileStats(scale),
+                                const SizedBox(height: 12),
+                                _profilePassengerCard(scale),
                                 const SizedBox(height: 18),
                                 _profileSavedPlaces(scale),
                                 const SizedBox(height: 18),
@@ -2769,16 +2790,11 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                 CircleAvatar(
                   radius: 31 * scale,
                   backgroundColor: const Color(0xff1762b5),
-                  backgroundImage: profilePhotoBase64.isNotEmpty
-                      ? MemoryImage(base64Decode(profilePhotoBase64))
-                      : profilePhotoUrl.isNotEmpty
-                          ? NetworkImage(profilePhotoUrl)
-                          : null,
-                  onBackgroundImageError:
-                      profilePhotoBase64.isEmpty && profilePhotoUrl.isNotEmpty
-                          ? (_, __) => setState(() => profilePhotoUrl = '')
-                          : null,
-                  child: profilePhotoBase64.isEmpty && profilePhotoUrl.isEmpty
+                  backgroundImage: profileImageProvider,
+                  onBackgroundImageError: profileImageProvider != null
+                      ? (_, __) => _handleProfileImageError()
+                      : null,
+                  child: profileImageProvider == null
                       ? Text(_profileInitials(displayName),
                           style: TextStyle(
                               color: Colors.white,
@@ -2883,7 +2899,10 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         .toUpperCase();
   }
 
-  Widget _profileStats(double scale) => Row(children: [
+  Widget _profileStats(double scale) => InkWell(
+        onTap: () => setState(() => page = 'history'),
+        borderRadius: BorderRadius.circular(18),
+        child: Row(children: [
           _profileStatCard(
             profileLoading ? '...' : '${tripHistory.length}',
             'Trips recorded',
@@ -2899,7 +2918,55 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
             Icons.payments_outlined,
             scale,
           ),
-        ]);
+        ]),
+      );
+
+  Widget _profilePassengerCard(double scale) => Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        child: InkWell(
+          onTap: _choosePassenger,
+          borderRadius: BorderRadius.circular(17),
+          child: Padding(
+            padding: EdgeInsets.all(12 * scale),
+            child: Row(children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xffeaf3ff),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.sell_outlined, color: blue, size: 19),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Default passenger',
+                        style: TextStyle(
+                            color: Color(0xff8796a8),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 3),
+                    Text(passenger,
+                        style: TextStyle(
+                            color: navy,
+                            fontSize: 13 * scale,
+                            fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              const Text('Change',
+                  style: TextStyle(
+                      color: blue, fontSize: 10, fontWeight: FontWeight.w800)),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right, color: blue, size: 19),
+            ]),
+          ),
+        ),
+      );
 
   Widget _profileStatCard(
           String value, String label, IconData icon, double scale) =>
@@ -3248,12 +3315,20 @@ class _EditProfileSheet extends StatefulWidget {
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   late final TextEditingController _nameController;
   late String _photoBase64;
+  ImageProvider? _photoProvider;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName);
     _photoBase64 = widget.initialPhotoBase64;
+    if (_photoBase64.isNotEmpty) {
+      try {
+        _photoProvider = MemoryImage(base64Decode(_photoBase64));
+      } catch (error) {
+        debugPrint('[JeepFare][Profile] Invalid photo preview: $error');
+      }
+    }
   }
 
   @override
@@ -3276,20 +3351,23 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   Future<void> _pickPhoto() async {
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      imageQuality: 82,
-      maxWidth: 960,
+      imageQuality: 75,
+      maxWidth: 640,
     );
     if (file == null || !mounted) return;
     try {
       final bytes = await file.readAsBytes();
       if (!mounted) return;
-      if (bytes.length > 4 * 1024 * 1024) {
+      if (bytes.length > 3 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Choose an image smaller than 4 MB.'),
+          content: Text('Choose an image smaller than 3 MB.'),
         ));
         return;
       }
-      setState(() => _photoBase64 = base64Encode(bytes));
+      setState(() {
+        _photoBase64 = base64Encode(bytes);
+        _photoProvider = MemoryImage(bytes);
+      });
     } catch (error) {
       debugPrint('[JeepFare][Profile] Photo selection failed: $error');
       if (mounted) {
@@ -3333,10 +3411,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: const Color(0xff1762b5),
-                  backgroundImage: _photoBase64.isEmpty
-                      ? null
-                      : MemoryImage(base64Decode(_photoBase64)),
-                  child: _photoBase64.isEmpty
+                  backgroundImage: _photoProvider,
+                  child: _photoProvider == null
                       ? Text(_initials(_nameController.text))
                       : null,
                 ),
@@ -3355,7 +3431,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    onPressed: () => setState(() => _photoBase64 = ''),
+                    onPressed: () => setState(() {
+                      _photoBase64 = '';
+                      _photoProvider = null;
+                    }),
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Remove photo'),
                   ),
