@@ -221,7 +221,7 @@ function OnboardingScreen() {
         <div className="onboard-visual">
           <div className="mini-map-lines" />
           <div className="fare-bubble">
-            â‚±13.00<small>Estimated fare</small>
+            ₱13.00<small>Estimated fare</small>
           </div>
           <div className="pin one">
             <MapPin size={19} fill="currentColor" />
@@ -290,7 +290,7 @@ function ProfileSetupScreen() {
           <span>full name.</span>
         </h1>
         <p className="setup-description">
-          Weâ€™ll use your name to personalize your JeepFare experience.
+          We'll use your name to personalize your JeepFare experience.
         </p>
         <form
           className="mt-8"
@@ -614,7 +614,7 @@ function GpsMapScreen() {
         <button className="map-round">
           <Plus size={20} />
         </button>
-        <button className="map-round text-lg">âˆ’</button>
+        <button className="map-round text-lg">−</button>
         <button className="map-round mt-1 text-[#1677FF]">
           <LocateFixed size={20} />
         </button>
@@ -720,7 +720,7 @@ function ProfileScreen() {
             <small>Total trips</small>
           </div>
           <div>
-            <strong>â‚±412</strong>
+            <strong>₱412</strong>
             <small>Fares tracked</small>
           </div>
           <div>
@@ -749,7 +749,7 @@ function ProfileScreen() {
           <LogOut size={18} /> Log out
         </button>
         <p className="text-center text-[10px] text-slate-300 mt-4">
-          JeepFare v1.0.0 â€¢ Made in the Philippines
+          JeepFare v1.0.0 • Made in the Philippines
         </p>
       </div>
       <BottomNav />

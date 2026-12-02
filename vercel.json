@@ -1,8 +1,14 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci --include=dev",
   "buildCommand": "bash scripts/vercel_build.sh",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/download",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/app",
