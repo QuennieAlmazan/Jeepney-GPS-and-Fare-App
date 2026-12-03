@@ -142,8 +142,7 @@
       .developers-heading { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 0 14px; color: #12365f; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
       .developers-heading::before, .developers-heading::after { width: 26px; height: 1px; background: #cbdcf1; content: ""; }
       .developer-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-      .developer-list li { display: grid; justify-items: center; gap: 7px; padding: 13px 10px; border: 1px solid #e1eaf6; border-radius: 14px; color: #24496f; background: #fff; font-size: 13px; font-weight: 650; line-height: 1.35; }
-      .developer-avatar { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(145deg, #1d85ff, #1055a2); font-size: 12px; font-weight: 800; }
+      .developer-list li { display: grid; min-height: 52px; place-items: center; padding: 13px 10px; border: 1px solid #e1eaf6; border-radius: 14px; color: #24496f; background: #fff; font-size: 13px; font-weight: 650; line-height: 1.35; }
       @media (max-width: 520px) { .developers { padding: 16px 12px; } .developer-list { grid-template-columns: 1fr; gap: 7px; } .developer-list li { display: flex; align-items: center; justify-content: center; padding: 9px 12px; } }
       .cookie-notice { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
       .cookie-modal { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 12px 18px; border: 1px solid #e4eaf2; border-radius: 18px; color: #141629; background: #fffffff5; box-shadow: 0 8px 26px #03091424; backdrop-filter: blur(16px); }
@@ -221,9 +220,9 @@
         <section class="developers" aria-labelledby="developers-heading">
           <h2 id="developers-heading" class="developers-heading">Meet the Developers</h2>
           <ul class="developer-list">
-            <li><span class="developer-avatar" aria-hidden="true">CD</span><span>De Leon, Carl Aaron</span></li>
-            <li><span class="developer-avatar" aria-hidden="true">TN</span><span>Namit, Troy</span></li>
-            <li><span class="developer-avatar" aria-hidden="true">GV</span><span>Villanueva, Gabriel</span></li>
+            <li>De Leon, Carl Aaron</li>
+            <li>Namit, Troy</li>
+            <li>Villanueva, Gabriel</li>
           </ul>
         </section>
         <aside class="qr-card" aria-labelledby="qr-title">
