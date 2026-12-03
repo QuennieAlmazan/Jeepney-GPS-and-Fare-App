@@ -64,6 +64,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
   TripProgressTracker? progressTracker;
   TripProgress? tripProgress;
   bool tripTracking = false;
+  bool _splashJeepArrived = false;
   bool profileNotificationsEnabled = true;
   bool profileLoading = true;
   String? profileError;
@@ -339,6 +340,11 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     page = widget.initialPage;
+    if (page == 'splash') {
+      Future<void>.delayed(const Duration(milliseconds: 120), () {
+        if (mounted) setState(() => _splashJeepArrived = true);
+      });
+    }
     WidgetsBinding.instance.addObserver(this);
     _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() => _clockNow = DateTime.now());
@@ -822,8 +828,28 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         SizedBox(height: compact ? 5 : 20),
-                        Image.asset('assets/jeep-fare.png',
-                            height: compact ? 185 : 245, fit: BoxFit.contain),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ClipRect(
+                            child: AnimatedSlide(
+                              offset: _splashJeepArrived
+                                  ? Offset.zero
+                                  : const Offset(-1.15, 0),
+                              duration: const Duration(milliseconds: 1100),
+                              curve: Curves.easeOutCubic,
+                              child: AnimatedOpacity(
+                                opacity: _splashJeepArrived ? 1 : 0,
+                                duration: const Duration(milliseconds: 650),
+                                curve: Curves.easeOut,
+                                child: Center(
+                                  child: Image.asset('assets/jeep-fare.png',
+                                      height: compact ? 185 : 245,
+                                      fit: BoxFit.contain),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         const Text.rich(
                             TextSpan(children: [
                               TextSpan(
@@ -1839,17 +1865,17 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
     return _card(Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('OFFICIAL LTFRB FARE GUIDE',
+        const Text('Jeepney Fare Computation',
             style: TextStyle(
-                color: navy, fontSize: 10, fontWeight: FontWeight.w900)),
+                color: navy, fontSize: 15, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
         const Text(
-          'Santa Cruz, Laguna ↔ San Pablo City, Laguna · Plate DVD353 · Effective September 28, 2026',
+          'Fare calculation is based on LTFRB fare guidelines applicable to jeepney routes in Laguna.',
           style: TextStyle(color: Colors.blueGrey, fontSize: 10, height: 1.45),
         ),
         const SizedBox(height: 4),
         const Text(
-          '34 km · Regular: ₱14.00 for the first 4 km, then ₱2.00/km · S/E/D: ₱11.25 minimum, then ₱1.60/km (20% discount)',
+          'Example · Traditional jeepney, 10 km: ₱14.00 for the first 4 km + (6 km × ₱2.00) = ₱26.00 regular fare. Eligible students, senior citizens, and PWD passengers get 20% off: ₱20.80, rounded to ₱20.75.',
           style: TextStyle(color: Colors.blueGrey, fontSize: 9, height: 1.4),
         ),
         if (routeMatchesGuide &&
