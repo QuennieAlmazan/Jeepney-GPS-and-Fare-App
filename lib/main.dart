@@ -2011,7 +2011,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                 ? 'Load a route to calculate a fare estimate.'
                 : quote.isVerified
                     ? 'Verified operator fare matrix · ${quote.source}'
-                    : 'Estimated from the LTFRB general rates using the Geoapify route distance. No verified fare matrix is loaded for this route.',
+              : 'Laguna trip estimate based on the LTFRB General Jeepney Fare Guide and Geoapify road distance. No route-specific LTFRB fare matrix is loaded for this route.',
             style: const TextStyle(
                 color: Colors.blueGrey, fontSize: 9, height: 1.45),
           ),

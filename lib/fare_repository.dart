@@ -67,7 +67,7 @@ class FareRepository {
       verification: FareVerification.unverified,
       effectiveFrom: DateTime.parse(rule.effectiveFrom),
       source:
-          '${rule.source} effective ${rule.effectiveFrom}; distance-based estimate from the Geoapify route.$incompleteMatrixNote',
+          '${rule.source} effective ${rule.effectiveFrom}; Laguna trip estimate calculated from the Geoapify road distance. No route-specific LTFRB fare matrix is loaded for this route.$incompleteMatrixNote',
     );
   }
 

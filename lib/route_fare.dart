@@ -10,8 +10,9 @@ enum JeepneyType {
 
 enum FareVerification { verified, provisional, unverified }
 
-/// Central, configurable national general fare rules. Widgets consume quotes
-/// from FareRepository and do not contain any fare rates or formulas.
+/// Central LTFRB general jeepney fare guide used for Laguna estimates when a
+/// route-specific LTFRB/operator matrix is not available. Widgets consume
+/// quotes from FareRepository and do not contain fare rates or formulas.
 class GeneralFareRule {
   const GeneralFareRule({
     required this.jeepneyType,
@@ -21,7 +22,7 @@ class GeneralFareRule {
     this.discountPercent = 20,
     this.roundingIncrement = 0.25,
     this.effectiveFrom = '2026-09-28',
-    this.source = 'LTFRB General Fare Guide',
+    this.source = 'LTFRB General Jeepney Fare Guide',
   });
 
   final JeepneyType jeepneyType;
