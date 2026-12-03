@@ -1666,15 +1666,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                 fontSize: 11,
                                 height: 1.5))),
                     const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                        onPressed: () => setState(() => page = 'fare'),
-                        icon: const Icon(Icons.payments_outlined),
-                        label: const Text('View fare estimate')),
-                    const SizedBox(height: 6),
-                    TextButton.icon(
-                        onPressed: () => setState(() => page = 'planner'),
-                        icon: const Icon(Icons.edit_location_alt_outlined),
-                        label: const Text('Change locations')),
+                    _tripResultActions(),
                   ])),
         ]))),
       ]);
@@ -1696,6 +1688,88 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
             style: const TextStyle(
                 color: navy, fontSize: 17, fontWeight: FontWeight.w900))
       ]));
+
+  Widget _tripResultActions() => LayoutBuilder(builder: (context, constraints) {
+        final fareButton = FilledButton.icon(
+          onPressed: () => setState(() => page = 'fare'),
+          icon: const Icon(Icons.payments_outlined),
+          label: const Text('View fare estimate'),
+          style: FilledButton.styleFrom(
+            backgroundColor: blue,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(50),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        );
+        final changeButton = OutlinedButton.icon(
+          onPressed: () => setState(() => page = 'planner'),
+          icon: const Icon(Icons.edit_location_alt_outlined),
+          label: const Text('Change locations'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: navy,
+            minimumSize: const Size.fromHeight(50),
+            side: const BorderSide(color: Color(0xffd9e5f0)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        );
+
+        if (constraints.maxWidth < 430) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              fareButton,
+              const SizedBox(height: 8),
+              changeButton,
+            ],
+          );
+        }
+        return Row(children: [
+          Expanded(child: fareButton),
+          const SizedBox(width: 10),
+          Expanded(child: changeButton),
+        ]);
+      });
+
+  Widget _passengerCategoryOption(String category) {
+    final selected = passenger == category;
+    return Material(
+      color: selected ? const Color(0xffeef5ff) : const Color(0xfff8fafc),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: () => setState(() => passenger = category),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? blue : const Color(0xffe3eaf2),
+            ),
+          ),
+          child: Row(children: [
+            Radio<String>(value: category, activeColor: blue),
+            Expanded(
+              child: Text(
+                category,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? navy : const Color(0xff3f4854),
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _tripLine(String label, String value, Color color) => Row(children: [
         Icon(Icons.location_on, color: color, size: 18),
         const SizedBox(width: 9),
@@ -2129,21 +2203,28 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                                 setState(() => passenger = value);
                               }
                             },
-                            child: Column(children: [
-                              for (final cat in [
+                            child: LayoutBuilder(
+                                builder: (context, constraints) {
+                              final oneColumn = constraints.maxWidth < 340;
+                              final categories = [
                                 'Regular',
                                 'Student',
                                 'Senior Citizen',
                                 'PWD'
-                              ])
-                                RadioListTile<String>(
-                                    dense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    value: cat,
-                                    title: Text(cat,
-                                        style: const TextStyle(fontSize: 13)),
-                                    activeColor: blue)
-                            ]))
+                              ];
+                              return GridView.count(
+                                crossAxisCount: oneColumn ? 1 : 2,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                                childAspectRatio: oneColumn ? 5.2 : 2.65,
+                                children: [
+                                  for (final category in categories)
+                                    _passengerCategoryOption(category),
+                                ],
+                              );
+                            }))
                       ])),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -2153,10 +2234,11 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                     ),
                     title: const Text(
                       'I confirm I qualify for the selected discount category',
-                      style: TextStyle(fontSize: 11),
+                      style: TextStyle(fontSize: 12, height: 1.35),
                     ),
                     controlAffinity: ListTileControlAffinity.leading,
                     dense: true,
+                    visualDensity: VisualDensity.compact,
                   ),
                   const SizedBox(height: 8),
                   Text(

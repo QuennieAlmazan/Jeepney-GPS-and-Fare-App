@@ -120,6 +120,17 @@
         .steps li { display: block; padding-left: 38px; position: relative; }
         .steps li::before { position: absolute; left: 0; top: 0; }
       }
+      body.desktop-qr-only { display: grid; place-items: center; padding: 24px; }
+      .desktop-qr-only .shell { width: min(100%, 560px); }
+      .desktop-qr-only .hero,
+      .desktop-qr-only .download-card,
+      .desktop-qr-only #install-section,
+      .desktop-qr-only footer,
+      .desktop-qr-only .qr-link { display: none !important; }
+      .desktop-qr-only .content { display: block; padding: 0; }
+      .desktop-qr-only .qr-card { min-height: min(72vh, 620px); justify-content: center; padding: 38px; }
+      .desktop-qr-only .qr-frame { width: min(100%, 250px); margin: 14px 0; }
+      .desktop-qr-only #qr-hint { max-width: 320px; }
     </style>
   </head>
   <body>
@@ -174,11 +185,11 @@
           <noscript><p class="muted">Enable JavaScript to show installation options for your device. Android users can open the official APK below; an iOS release is coming soon.</p><a class="download" href="https://gphrzacbffusbidwygcs.supabase.co/storage/v1/object/public/jeepfare-downloads/app-arm64-v8a-release.apk?download=JeepFare-v1.0.4-arm64-v8a.apk&amp;v=1.0.4" download="JeepFare-v1.0.4-arm64-v8a.apk">Download JeepFare APK for Android</a></noscript>
         </div>
         <aside class="qr-card" aria-labelledby="qr-title">
-          <h2 id="qr-title">Take JeepFare with you</h2>
-          <p class="muted">Scan with your phone camera for Android downloads and iOS availability.</p>
+          <h2 id="qr-title">Scan to install JeepFare</h2>
+          <p class="muted">Scan with your phone camera. This page will show the install option for your Android or iPhone.</p>
           <div id="qr" class="qr-frame" role="img" aria-label="QR code for this JeepFare download page"><span id="qr-pending" class="qr-pending" role="status">Preparing your QR code...</span></div>
           <a id="qr-link" class="qr-link" hidden></a>
-          <p id="qr-hint" class="muted">One link for every device.</p>
+          <p id="qr-hint" class="muted">Android phones will see the APK download. iPhone and iPad will see the iOS web app install instructions.</p>
         </aside>
       </section>
       <section id="install-section" class="steps" aria-labelledby="install-heading" hidden>
@@ -205,6 +216,7 @@
         return /Android/i.test(device.userAgent || '') ? 'android' : 'desktop';
       }
       const device = visitorDevice(navigator);
+      document.body.classList.toggle('desktop-qr-only', device === 'desktop');
       // Set this to the official HTTPS App Store or TestFlight URL when published.
       // Leave empty until an official iOS release exists; never use a placeholder.
       const IOS_DOWNLOAD_URL = '';
