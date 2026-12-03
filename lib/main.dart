@@ -1939,69 +1939,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                   color: Colors.blueGrey, fontSize: 10, height: 1.4),
             ),
           ),
-        const SizedBox(height: 8),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: EdgeInsets.zero,
-          title: const Text('View Official Fare Guide',
-              style: TextStyle(
-                  color: blue, fontSize: 12, fontWeight: FontWeight.w800)),
-          subtitle: const Text(
-              'All stops, kilometer markers, regular and S/E/D fares',
-              style: TextStyle(fontSize: 9)),
-          children: [
-            for (final direction in ltfrbFareGuides) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 4),
-                  child: Text(
-                      '${direction.originName} → ${direction.destinationName}',
-                      style: const TextStyle(
-                          color: navy,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800)),
-                ),
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  columnSpacing: 14,
-                  horizontalMargin: 6,
-                  headingRowHeight: 34,
-                  dataRowMinHeight: 30,
-                  dataRowMaxHeight: 34,
-                  columns: const [
-                    DataColumn(label: Text('KM')),
-                    DataColumn(label: Text('PARTICULARS')),
-                    DataColumn(label: Text('REG.')),
-                    DataColumn(label: Text('S/E/D')),
-                  ],
-                  rows: [
-                    for (final stop in direction.stops)
-                      DataRow(cells: [
-                        DataCell(Text('${stop.kilometer}')),
-                        DataCell(Text(stop.name)),
-                        DataCell(
-                            Text('₱${stop.regularFare.toStringAsFixed(2)}')),
-                        DataCell(
-                            Text('₱${stop.discountedFare.toStringAsFixed(2)}')),
-                      ]),
-                  ],
-                ),
-              ),
-            ],
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                    'S/E/D: Student, Elderly/Senior Citizen, and Disabled/PWD (20% discount).',
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 9)),
-              ),
-            ),
-          ],
-        ),
+
       ],
     ));
   }
