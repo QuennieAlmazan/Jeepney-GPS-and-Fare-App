@@ -871,8 +871,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _brandLockup(),
-                        SizedBox(height: compact ? 14 : 20),
+                        SizedBox(height: compact ? 4 : 12),
                         ClipRRect(
                             borderRadius: BorderRadius.circular(26),
                             child: AspectRatio(
@@ -917,32 +916,36 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
       });
 
   Widget _setup() => LayoutBuilder(builder: (context, constraints) {
-        final compact = constraints.maxHeight < 650;
+        final compact = constraints.maxHeight < 720;
+        final narrow = constraints.maxWidth < 380;
         return SafeArea(
             child: Column(children: [
           Expanded(
               child: SingleChildScrollView(
-                  padding: EdgeInsets.all(compact ? 20 : 28),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(
+                      narrow ? 22 : 28, compact ? 22 : 34,
+                      narrow ? 22 : 28, 24),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _brandLockup(),
-                        SizedBox(height: compact ? 8 : 14),
+                        SizedBox(height: compact ? 0 : 6),
                         Center(
                             child: Image.asset('assets/jeep-fare.png',
-                                height: compact ? 135 : 175,
+                                height: compact ? 92 : 126,
                                 fit: BoxFit.contain)),
-                        const SizedBox(height: 12),
+                        SizedBox(height: compact ? 14 : 20),
                         const Text("LET'S GET TO KNOW YOU",
                             style: TextStyle(
                                 color: blue,
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 2.2)),
-                        const SizedBox(height: 10),
-                        const Text('Enter your\nfull name.',
+                                letterSpacing: 2.0)),
+                        const SizedBox(height: 12),
+                        Text('Enter your full name.',
                             style: TextStyle(
-                                fontSize: 27,
+                                fontSize: narrow ? 29 : 32,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w900,
                                 height: 1.1)),
@@ -950,18 +953,22 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                         const Text(
                             "We'll use your name to personalize your JeepFare experience.",
                             style: TextStyle(
-                                color: Color(0xff9299a3), fontSize: 13)),
-                        const SizedBox(height: 18),
+                                color: Color(0xff9299a3),
+                                fontSize: 14,
+                                height: 1.45)),
+                        const SizedBox(height: 22),
                         TextField(
                             controller: nameController,
                             onChanged: (_) => setState(() {}),
                             decoration: _input(
                                 'e.g., Alex Reyes', Icons.person_outline),
                             textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.done),
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.name]),
                       ]))),
           Padding(
-              padding: const EdgeInsets.all(22),
+              padding: EdgeInsets.fromLTRB(narrow ? 22 : 28, 8,
+                  narrow ? 22 : 28, compact ? 12 : 20),
               child: _primary('Continue', () async {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setString(
@@ -979,8 +986,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
               child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(24, compact ? 12 : 30, 24, 20),
                   child: Column(children: [
-                    _brandLockup(),
-                    SizedBox(height: compact ? 10 : 18),
+                    SizedBox(height: compact ? 0 : 8),
                     Icon(Icons.add_location_alt_rounded,
                         size: compact ? 52 : 64, color: blue),
                     const SizedBox(height: 10),
