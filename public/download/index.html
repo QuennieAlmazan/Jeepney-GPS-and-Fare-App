@@ -133,12 +133,15 @@
       .desktop-qr-only .hero-phone-two { right: 2%; width: 132px; }
       .desktop-qr-only .download-card,
       .desktop-qr-only #install-section,
-      .desktop-qr-only footer,
       .desktop-qr-only .qr-link { display: none !important; }
       .desktop-qr-only .content { display: block; padding: 0; }
       .desktop-qr-only .qr-card { min-height: min(72vh, 620px); justify-content: center; padding: 38px; }
       .desktop-qr-only .qr-frame { width: min(100%, 250px); margin: 14px 0; }
       .desktop-qr-only #qr-hint { max-width: 320px; }
+      .developers { width: min(100%, 760px); margin: 18px auto 0; padding: 16px 20px; border: 1px solid #dce7f5; border-radius: 16px; background: #f8fbff; text-align: center; }
+      .developers h2 { margin: 0 0 10px; color: #12365f; font-size: 15px; font-weight: 800; }
+      .developer-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .developer-list li { padding: 7px 12px; border: 1px solid #d7e5f6; border-radius: 999px; color: #345575; background: #fff; font-size: 13px; }
       .cookie-notice { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
       .cookie-modal { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 12px 18px; border: 1px solid #e4eaf2; border-radius: 18px; color: #141629; background: #fffffff5; box-shadow: 0 8px 26px #03091424; backdrop-filter: blur(16px); }
       .cookie-heading { display: grid; gap: 3px; }
@@ -229,6 +232,14 @@
           <li><strong>Open JeepFare</strong>Tap Open when installation finishes, or find JeepFare on your home screen.</li>
         </ol>
         <p class="install-note">Android handles the installation and asks for your confirmation. You can turn off the installation permission for this source afterward.</p>
+      </section>
+      <section class="developers" aria-labelledby="developers-heading">
+        <h2 id="developers-heading">Developers</h2>
+        <ul class="developer-list">
+          <li>De Leon, Carl Aaron</li>
+          <li>Namit, Troy</li>
+          <li>Villanueva, Gabriel</li>
+        </ul>
       </section>
       <footer>JeepFare &middot; Route and fare information is provided as an estimate.</footer>
     </main>
