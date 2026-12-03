@@ -98,6 +98,11 @@
       }
       .device-badge { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; padding: 6px 10px; border-radius: 999px; color: #1260ae; background: #e9f3ff; font-size: 11px; font-weight: 800; }
       .device-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #1677ff; }
+      .platform-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0 0 18px; }
+      .platform-switch a { display: flex; min-height: 42px; align-items: center; justify-content: center; padding: 9px 12px; border: 1px solid #d5e2f0; border-radius: 12px; color: #145da7; background: #f8fbff; font-size: 12px; font-weight: 800; text-align: center; text-decoration: none; }
+      .platform-switch a:hover { background: #edf6ff; }
+      #ios-section { scroll-margin-top: 16px; }
+      #android-section { scroll-margin-top: 16px; }
       .file-meta { overflow-wrap: anywhere; }
       .download:focus-visible, .qr-action:focus-visible, .open-app:focus-visible { outline: 3px solid #1677ff; outline-offset: 4px; }
       .download-status { margin: 14px 0 0; padding: 12px; border-radius: 12px; color: #145da7; background: #edf6ff; font-size: 12px; line-height: 1.6; }
@@ -146,6 +151,10 @@
       <section class="content" aria-label="Get the JeepFare app">
         <div class="download-card" aria-live="polite">
           <span id="device-badge" class="device-badge">JeepFare for your phone</span>
+          <nav class="platform-switch" aria-label="Choose your platform">
+            <a href="#android-section">Android APK</a>
+            <a href="#ios-section">iPhone / iPad</a>
+          </nav>
           <div class="platform-options">
           <div id="android-section">
             <h2 class="platform-heading"><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m17.6 9.5 1.8-3.1-.9-.5-1.8 3.1a11 11 0 0 0-9.4 0L5.5 5.9l-.9.5 1.8 3.1A9 9 0 0 0 2 17h20a9 9 0 0 0-4.4-7.5ZM7.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg></span>JeepFare for Android</h2>
