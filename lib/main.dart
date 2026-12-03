@@ -1954,17 +1954,7 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
                 'Final fare', '₱${quote.fareFor(passenger).toStringAsFixed(2)}',
                 emphasize: true),
           ],
-        ] else
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              routeMatchesGuide
-                  ? 'This guide is for the traditional jeepney route. Choose Traditional to use its fares.'
-                  : 'Select the Santa Cruz–San Pablo official route to use its stop-by-stop fares. Other routes remain unverified unless an operator fare matrix is available.',
-              style: const TextStyle(
-                  color: Colors.blueGrey, fontSize: 10, height: 1.4),
-            ),
-          ),
+        ],
 
       ],
     ));
