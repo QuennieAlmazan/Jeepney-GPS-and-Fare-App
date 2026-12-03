@@ -121,8 +121,16 @@
         .steps li::before { position: absolute; left: 0; top: 0; }
       }
       body.desktop-qr-only { display: grid; place-items: center; padding: 24px; }
-      .desktop-qr-only .shell { width: min(100%, 560px); }
-      .desktop-qr-only .hero,
+      .desktop-qr-only .shell { width: min(100%, 760px); }
+      .desktop-qr-only .hero { grid-template-columns: minmax(0, 1fr) minmax(200px, .8fr); gap: 12px; min-height: 280px; padding: 24px clamp(24px, 5vw, 42px); }
+      .desktop-qr-only .eyebrow { margin: 18px 0 8px; }
+      .desktop-qr-only h1 { font-size: clamp(30px, 4vw, 42px); }
+      .desktop-qr-only .description { margin-top: 10px; font-size: 13px; }
+      .desktop-qr-only .version { margin-top: 12px; font-size: 10px; }
+      .desktop-qr-only .hero-phones { height: 235px; min-width: 0; margin: 0; }
+      .desktop-qr-only .hero-phones::before { inset: 28px 0 0 20px; }
+      .desktop-qr-only .hero-phone-one { right: 48%; width: 132px; }
+      .desktop-qr-only .hero-phone-two { right: 2%; width: 132px; }
       .desktop-qr-only .download-card,
       .desktop-qr-only #install-section,
       .desktop-qr-only footer,
@@ -131,6 +139,13 @@
       .desktop-qr-only .qr-card { min-height: min(72vh, 620px); justify-content: center; padding: 38px; }
       .desktop-qr-only .qr-frame { width: min(100%, 250px); margin: 14px 0; }
       .desktop-qr-only #qr-hint { max-width: 320px; }
+      .cookie-notice { position: fixed; z-index: 10; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); display: flex; width: min(560px, calc(100% - 28px)); align-items: center; justify-content: space-between; gap: 18px; margin: 0 auto; padding: 15px 17px; border: 1px solid #dce7f2; border-radius: 16px; color: #17385d; background: #fff; box-shadow: 0 14px 38px #102d4f24; }
+      .cookie-copy { display: grid; gap: 3px; }
+      .cookie-copy strong { font-size: 13px; }
+      .cookie-copy span { color: #687d94; font-size: 12px; line-height: 1.45; }
+      .cookie-dismiss { min-height: 40px; flex: 0 0 auto; padding: 8px 14px; border: 0; border-radius: 11px; color: #fff; background: #1677ff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+      .cookie-dismiss:focus-visible { outline: 3px solid #1677ff; outline-offset: 3px; }
+      @media (max-width: 520px) { .cookie-notice { align-items: flex-start; gap: 12px; padding: 13px; } .cookie-copy span { font-size: 11px; } }
     </style>
   </head>
   <body>
@@ -204,6 +219,13 @@
       </section>
       <footer>JeepFare &middot; Route and fare information is provided as an estimate.</footer>
     </main>
+    <aside id="cookie-notice" class="cookie-notice" aria-label="Cookie notice" hidden>
+      <div class="cookie-copy">
+        <strong>Cookies &amp; privacy</strong>
+        <span>This download page does not use advertising or analytics cookies.</span>
+      </div>
+      <button id="cookie-dismiss" class="cookie-dismiss" type="button">Got it</button>
+    </aside>
     <!-- Pinned QR encoder. Failure affects only QR display, never the Android download. -->
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
@@ -217,6 +239,16 @@
       }
       const device = visitorDevice(navigator);
       document.body.classList.toggle('desktop-qr-only', device === 'desktop');
+      const cookieNotice = byId('cookie-notice');
+      try {
+        cookieNotice.hidden = localStorage.getItem('jeepfare-cookie-notice-dismissed') === '1';
+      } catch {
+        cookieNotice.hidden = false;
+      }
+      byId('cookie-dismiss').addEventListener('click', () => {
+        cookieNotice.hidden = true;
+        try { localStorage.setItem('jeepfare-cookie-notice-dismissed', '1'); } catch {}
+      });
       // Set this to the official HTTPS App Store or TestFlight URL when published.
       // Leave empty until an official iOS release exists; never use a placeholder.
       const IOS_DOWNLOAD_URL = '';
