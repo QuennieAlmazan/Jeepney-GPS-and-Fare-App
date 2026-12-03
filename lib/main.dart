@@ -1058,20 +1058,6 @@ class _JeepFareAppState extends State<JeepFareApp> with WidgetsBindingObserver {
         ]));
       });
 
-  Widget _brandLockup() => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset('assets/launcher/jeepfare-icon.png',
-                width: 38, height: 38, fit: BoxFit.cover),
-          ),
-          const SizedBox(width: 9),
-          const Text('JeepFare',
-              style: TextStyle(
-                  color: navy, fontWeight: FontWeight.w900, fontSize: 16)),
-        ],
-      );
   InputDecoration _input(String hint, IconData icon) => InputDecoration(
       prefixIcon: Icon(icon, color: blue),
       hintText: hint,
