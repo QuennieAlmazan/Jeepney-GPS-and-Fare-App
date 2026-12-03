@@ -138,10 +138,13 @@
       .desktop-qr-only .qr-card { min-height: min(72vh, 620px); justify-content: center; padding: 38px; }
       .desktop-qr-only .qr-frame { width: min(100%, 250px); margin: 14px 0; }
       .desktop-qr-only #qr-hint { max-width: 320px; }
-      .developers { width: min(100%, 760px); margin: 18px auto 0; padding: 16px 20px; border: 1px solid #dce7f5; border-radius: 16px; background: #f8fbff; text-align: center; }
-      .developers h2 { margin: 0 0 10px; color: #12365f; font-size: 15px; font-weight: 800; }
-      .developer-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
-      .developer-list li { padding: 7px 12px; border: 1px solid #d7e5f6; border-radius: 999px; color: #345575; background: #fff; font-size: 13px; }
+      .developers { width: min(100%, 760px); margin: 18px auto 0; padding: 20px 24px; border: 1px solid #dce7f5; border-radius: 18px; background: linear-gradient(135deg, #fff, #f3f8ff); text-align: center; box-shadow: 0 8px 24px #17365b0a; }
+      .developers-heading { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 0 14px; color: #12365f; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+      .developers-heading::before, .developers-heading::after { width: 26px; height: 1px; background: #cbdcf1; content: ""; }
+      .developer-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+      .developer-list li { display: grid; justify-items: center; gap: 7px; padding: 13px 10px; border: 1px solid #e1eaf6; border-radius: 14px; color: #24496f; background: #fff; font-size: 13px; font-weight: 650; line-height: 1.35; }
+      .developer-avatar { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(145deg, #1d85ff, #1055a2); font-size: 12px; font-weight: 800; }
+      @media (max-width: 520px) { .developers { padding: 16px 12px; } .developer-list { grid-template-columns: 1fr; gap: 7px; } .developer-list li { display: flex; align-items: center; justify-content: center; padding: 9px 12px; } }
       .cookie-notice { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
       .cookie-modal { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 12px 18px; border: 1px solid #e4eaf2; border-radius: 18px; color: #141629; background: #fffffff5; box-shadow: 0 8px 26px #03091424; backdrop-filter: blur(16px); }
       .cookie-heading { display: grid; gap: 3px; }
@@ -215,6 +218,14 @@
           </div>
           <noscript><p class="muted">Enable JavaScript to show installation options for your device. Android users can open the official APK below; an iOS release is coming soon.</p><a class="download" href="https://gphrzacbffusbidwygcs.supabase.co/storage/v1/object/public/jeepfare-downloads/app-arm64-v8a-release.apk?download=JeepFare-v1.0.5-arm64-v8a.apk&amp;v=1.0.5" download="JeepFare-v1.0.5-arm64-v8a.apk">Download JeepFare APK for Android</a></noscript>
         </div>
+        <section class="developers" aria-labelledby="developers-heading">
+          <h2 id="developers-heading" class="developers-heading">Meet the Developers</h2>
+          <ul class="developer-list">
+            <li><span class="developer-avatar" aria-hidden="true">CD</span><span>De Leon, Carl Aaron</span></li>
+            <li><span class="developer-avatar" aria-hidden="true">TN</span><span>Namit, Troy</span></li>
+            <li><span class="developer-avatar" aria-hidden="true">GV</span><span>Villanueva, Gabriel</span></li>
+          </ul>
+        </section>
         <aside class="qr-card" aria-labelledby="qr-title">
           <h2 id="qr-title">Scan to install JeepFare</h2>
           <p class="muted">Scan with your phone camera. This page will show the install option for your Android or iPhone.</p>
@@ -232,14 +243,6 @@
           <li><strong>Open JeepFare</strong>Tap Open when installation finishes, or find JeepFare on your home screen.</li>
         </ol>
         <p class="install-note">Android handles the installation and asks for your confirmation. You can turn off the installation permission for this source afterward.</p>
-      </section>
-      <section class="developers" aria-labelledby="developers-heading">
-        <h2 id="developers-heading">Developers</h2>
-        <ul class="developer-list">
-          <li>De Leon, Carl Aaron</li>
-          <li>Namit, Troy</li>
-          <li>Villanueva, Gabriel</li>
-        </ul>
       </section>
       <footer>JeepFare &middot; Route and fare information is provided as an estimate.</footer>
     </main>
